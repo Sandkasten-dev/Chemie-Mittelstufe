@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🚀 Rakete · Streusalz und Kältemischung</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+  .pred{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pred span{font-weight:700;color:var(--deep);font-size:16px;margin-right:4px}
+  .lock{font-size:15px;color:var(--coral);font-weight:700}
+  table.obs{border-collapse:collapse;width:100%;font-size:16px}
+  table.obs th,table.obs td{border:1px solid var(--edge);padding:6px 8px;text-align:center}
+  table.obs th{background:var(--soft);color:var(--deep)}
+  table.obs td.cell{cursor:pointer;background:#fff;min-width:88px;height:40px;font-weight:700}
+  table.obs td.ok{background:var(--mint);color:var(--green)}
+  table.obs td.bad{background:var(--sand);color:var(--coral)}
+  .bigbtn{font:inherit;font-size:19px;font-weight:700;padding:12px 16px;border-radius:12px;border:3px solid var(--coral);background:#fff;color:var(--coral);cursor:pointer;width:100%}
+  .bigbtn.on{background:var(--coral);color:#fff}
+  svg{touch-action:none}
+  @media (max-width:600px){header{padding:10px 12px}h1{font-size:22px}main{padding:10px 10px 18px}.tabs button{font-size:15px;padding:7px 10px}}
+
+</style>
+</head>
+<body>
+<script>
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+if(window.onTab)window.onTab(n);}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs||{}),parent);t.textContent=s;return t;}
+</script>
+<!--TITLE:🚀 Rakete · Streusalz und Kältemischung-->
+<header>
+  <div><div class="kicker">🚀 Raketenauftrag · nach DS 12 · Vertiefung</div><h1>Streusalz und Kältemischung</h1></div>
+  <div class="tabs"><button class="on" onclick="tab(0)">1 · Eis trifft Salz</button><button onclick="tab(1)">2 · Kältemischung</button><button onclick="tab(2)">🚀 Auftrag</button></div>
+</header>
+<main>
+<!-- ================= Reiter 1 ================= -->
+<section class="panel on">
+  <div class="grid">
+    <div class="card">
+      <svg id="sv1" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st1" class="status"></div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Draußen sind −5 °C. Was passiert mit dem Eis, wenn Salz dazukommt?</span>
+          <button class="act" id="q0" onclick="pred1(0)">Eis wächst</button><button class="act" id="q1" onclick="pred1(1)">nichts</button><button class="act" id="q2" onclick="pred1(2)">Eis schmilzt</button></div>
+        <div id="lock1" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+        <div class="big" style="margin-top:12px">Salz</div>
+        <div class="btnrow" id="saltBtns" style="margin-top:6px"><button onclick="setSalt(0)" disabled>kein</button><button onclick="setSalt(1)" disabled>wenig</button><button onclick="setSalt(2)" disabled>viel</button><button onclick="setSalt(3)" disabled>sehr viel</button></div>
+        <label class="big" for="T" style="display:block;margin-top:12px">Temperatur</label>
+        <input id="T" type="range" min="-25" max="5" value="-5" disabled>
+        <div class="scale"><span>−25 °C</span><span id="Tv">−5 °C</span><span>+5 °C</span></div>
+        <div class="btnrow" style="margin-top:8px"><button class="coral" onclick="reset1()">Neu</button></div>
+      </div>
+      <div class="card">
+        <div class="counters">
+          <div class="cnt"><b id="cL">0</b><span>verlassen das Eis (pro 10 s)</span></div>
+          <div class="cnt"><b id="cJ">0</b><span>kommen ans Eis (pro 10 s)</span></div>
+        </div>
+      </div>
+      <p class="task"><b>Untersucht:</b> Vergleicht ohne und mit Salz: Wie viele Wasserteilchen verlassen das Eis, wie viele kommen dazu? Sucht dann für jede Salzmenge die Temperatur, bei der das Eis gerade nicht mehr schmilzt.</p>
+      <p class="hint">Modell: Wasserteilchen blau, Salzteilchen orange. Im Eis sitzen die Wasserteilchen geordnet und halten fest zusammen. Salzteilchen werden nie in das Eis eingebaut.</p>
+    </div>
+  </div>
+</section>
+<!-- ================= Reiter 2 ================= -->
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="sv2" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st2" class="status"></div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Zerstoßenes Eis (0 °C) + sehr viel Salz. Wie kalt wird es?</span></div>
+        <div class="pred" style="margin-top:6px"><input id="guess" type="number" inputmode="numeric" placeholder="°C" style="width:90px;font:inherit;font-size:17px;padding:5px"><button class="act" onclick="setGuess()">Festlegen</button></div>
+        <div id="lock2" class="lock" style="margin-top:4px">Erst eine Vorhersage festlegen.</div>
+        <div class="big" style="margin-top:12px">Mischung</div>
+        <div class="btnrow" id="mixBtns" style="margin-top:6px"></div>
+        <div class="btnrow" style="margin-top:8px"><button class="coral" onclick="reset2()">Alles löschen</button></div>
+      </div>
+      <div class="card">
+        <div class="big" style="margin-bottom:6px">Woher kommt die Kälte? – Hilfen</div>
+        <div class="btnrow"><button onclick="hint(0)">Hilfe 1</button><button onclick="hint(1)">Hilfe 2</button><button onclick="hint(2)">Hilfe 3</button></div>
+        <p id="hintTxt" class="hint" style="margin-top:8px;font-size:16px;color:var(--ink)">Nehmt nur so viele Hilfen, wie ihr braucht.</p>
+      </div>
+      <p class="task"><b>Untersucht:</b> Messt alle Mischungen nacheinander. Erklärt: Warum wird es kälter als 0 °C, obwohl niemand kühlt?</p>
+      <p class="hint">Werte sind Beispielwerte für Kochsalz. Kälter als etwa −21 °C wird eine Eis-Kochsalz-Mischung nicht. Früher hat man so Speiseeis hergestellt.</p>
+    </div>
+  </div>
+</section>
+<!-- ================= Reiter 3: Auftrag ================= -->
+<section class="panel">
+  <div style="max-width:900px">
+    <div class="card" style="margin-bottom:14px">
+      <div class="big">🚀 Die Startfrage</div>
+      <p style="font-size:18px;line-height:1.45;margin:8px 0 0">Der Hausmeister sagt: <i>„Bei minus 25 Grad bringt Streusalz gar nichts mehr. Bei minus 5 Grad wirkt es super.“</i><br><b>Hat er recht? Erklärt mit dem Teilchenmodell.</b> Nutzt Reiter 1 und 2.</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="big">Wählt danach eine Mission</div>
+      <p style="font-size:17px;line-height:1.45;margin:8px 0"><b>A · Versuch planen:</b> Funktioniert Zucker auch als Streusalz? Stellt eine Vorhersage mit Begründung auf. Plant einen Versuch: Was verändert ihr, was messt ihr, was haltet ihr gleich? Ist euer Plan gut, dürft ihr ihn in der nächsten Stunde durchführen.</p>
+      <p style="font-size:17px;line-height:1.45;margin:8px 0"><b>B · Recherche:</b> Warum friert die Ostsee leichter zu als die Nordsee? Und warum enthält Meereis viel weniger Salz als das Meerwasser? Nutzt mindestens zwei Quellen und notiert sie.</p>
+      <p style="font-size:17px;line-height:1.45;margin:8px 0"><b>C · Modellkritik:</b> Was zeigt die Animation in Reiter 1 nicht richtig oder zu einfach? Nennt mindestens zwei Grenzen des Modells und schlagt eine bessere Darstellung vor.</p>
+    </div>
+    <div class="card">
+      <div class="big">Euer Ergebnis</div>
+      <p style="font-size:17px;line-height:1.45;margin:8px 0 0">Notiert eure Antworten im Heft. Am Ende der Stunde stellt ihr in <b>zwei Minuten</b> vor, was ihr herausgefunden habt.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+/* ===== Reiter 1: Eis trifft Salz ===== */
+const sv1=$('sv1');
+const TF=[0,-4,-10,-21], SALTN=[0,6,14,26], NC=13, DX=48, DY=30, X0=34, YB=392, MAXR=10;
+let p1=null,salt=0,cols,liq,ev=[],last1='',lastT=performance.now();
+function reset1(){cols=Array(NC).fill(6);liq=[];for(let i=0;i<26;i++)liq.push(mkLiq('w'));for(let i=0;i<SALTN[salt];i++)liq.push(mkLiq('s'));ev=[];}
+function surf(c){return YB-cols[c]*DY;}
+function mkLiq(k,x,y){return {k,x:x??(30+Math.random()*600),y:y??(60+Math.random()*120),vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2};}
+function setSalt(s){salt=s;const w=liq.filter(p=>p.k==='w');liq=w;for(let i=0;i<SALTN[s];i++)liq.push(mkLiq('s'));[...$('saltBtns').children].forEach((b,k)=>b.classList.toggle('on',k===s));}
+function pred1(v){p1=v;['q0','q1','q2'].forEach((id,k)=>{$(id).style.background=k===v?'var(--deep)':'';$(id).style.color=k===v?'#fff':'';});
+  $('T').disabled=false;[...$('saltBtns').children].forEach(b=>b.disabled=false);$('lock1').textContent='';}
+reset1();setSalt(0);
+function frame1(now){
+  const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const T=+$('T').value;$('Tv').textContent=(T>0?'+':T<0?'−':'')+Math.abs(T)+' °C';
+  const Tf=TF[salt];
+  if(p1!==null){
+    const base=0.22;
+    const pL=base*Math.exp(0.13*(T-0)), pJ=base*Math.exp(0.13*(Tf-0));   // Gleichgewicht bei T = Tf
+    for(let c=0;c<NC;c++){
+      if(Math.random()<pL*dt){const cc=[c-1,c,c+1].filter(k=>k>=0&&k<NC).reduce((a,b)=>cols[b]>cols[a]?b:a);if(cols[cc]>0){cols[cc]--;liq.push(mkLiq('w',X0+cc*DX,surf(cc)-14));liq[liq.length-1].vy=-2;ev.push({t:now,k:'L'});}}
+      const ws=liq.filter(p=>p.k==='w');
+      const cj=[c-1,c,c+1].filter(k=>k>=0&&k<NC).reduce((a,b)=>cols[b]<cols[a]?b:a);
+      if(cols[cj]<MAXR&&ws.length>4&&Math.random()<pJ*dt){
+        // nächstes Wasserteilchen wird eingebaut
+        let best=null,bd=1e9;ws.forEach(p=>{const d=Math.hypot(p.x-(X0+cj*DX),p.y-surf(cj));if(d<bd){bd=d;best=p;}});
+        liq.splice(liq.indexOf(best),1);cols[cj]++;ev.push({t:now,k:'J'});}
+    }
+  }
+  ev=ev.filter(e=>now-e.t<10000);
+  $('cL').textContent=ev.filter(e=>e.k==='L').length;$('cJ').textContent=ev.filter(e=>e.k==='J').length;
+  // Flüssigkeit bewegen
+  const sp=1+(T+25)/30;
+  liq.forEach(p=>{p.vx+=(Math.random()-.5)*0.6;p.vy+=(Math.random()-.5)*0.6;p.vx=Math.max(-3,Math.min(3,p.vx));p.vy=Math.max(-3,Math.min(3,p.vy));
+    p.x+=p.vx*sp;p.y+=p.vy*sp;
+    if(p.x<14){p.x=14;p.vx=Math.abs(p.vx);} if(p.x>650){p.x=650;p.vx=-Math.abs(p.vx);}
+    if(p.y<44){p.y=44;p.vy=Math.abs(p.vy);}
+    const c=Math.max(0,Math.min(NC-1,Math.round((p.x-X0)/DX)));const lim=surf(c)-16;if(p.y>lim){p.y=lim;p.vy=-Math.abs(p.vy);}});
+  // Zeichnen
+  sv1.innerHTML='';
+  el('rect',{x:4,y:30,width:660,height:384,rx:12,fill:'#F4F9FC',stroke:'#C6D6DE'},sv1);
+  txt(sv1,334,22,'Teilchenlupe: Grenze zwischen Eis und Schmelzwasser',{'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#065A82'});
+  // Eis
+  const t=now/1000, amp=0.5+(T+25)*0.05;
+  const ice=[];for(let c=0;c<NC;c++)for(let r=0;r<cols[c];r++)ice.push([X0+c*DX+Math.sin(t*7+c+r)*amp,YB-r*DY-15+Math.cos(t*6+c*2+r)*amp]);
+  ice.forEach((a,i)=>ice.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<52)el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#7FB2D6','stroke-width':3,opacity:.7},sv1);}));
+  ice.forEach(a=>el('circle',{cx:a[0],cy:a[1],r:10,fill:'#3C7FB1'},sv1));
+  txt(sv1,640,404,'Eis',{'text-anchor':'end','font-size':15,'font-weight':700,fill:'#065A82'});
+  liq.forEach(p=>{if(p.k==='w')el('circle',{cx:p.x,cy:p.y,r:10,fill:'#3C7FB1',opacity:.85},sv1);else el('circle',{cx:p.x,cy:p.y,r:12,fill:'#E08A2E',stroke:'#B4431F','stroke-width':1.5},sv1);});
+  txt(sv1,20,52,'Schmelzwasser',{'font-size':15,'font-weight':700,fill:'#5A6E7B',stroke:'#F4F9FC','stroke-width':5,'paint-order':'stroke'});
+  // Thermometer + Eismenge
+  const thx=712;el('rect',{x:thx-9,y:40,width:18,height:300,rx:9,fill:'#fff',stroke:'#5A6E7B','stroke-width':2},sv1);
+  const ty=v=>340-((v+25)/30)*290;el('rect',{x:thx-5,y:ty(T),width:10,height:340-ty(T),fill:'#B4431F'},sv1);el('circle',{cx:thx,cy:352,r:15,fill:'#B4431F'},sv1);
+  [-25,-20,-15,-10,-5,0,5].forEach(v=>{el('line',{x1:thx+9,y1:ty(v),x2:thx+16,y2:ty(v),stroke:'#5A6E7B'},sv1);txt(sv1,thx+19,ty(v)+5,String(v),{'font-size':12,fill:'#5A6E7B'});});
+  const n=cols.reduce((a,b)=>a+b,0);txt(sv1,712,392,'Eis: '+n,{'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#065A82'});
+  // Status
+  const st=$('st1');let m;const nL=+$('cL').textContent,nJ=+$('cJ').textContent;
+  if(p1===null)m='Gebt zuerst eine Vorhersage ab. Dann werden Salz und Temperatur frei.';
+  else if(n===0)m='Das ganze Eis ist geschmolzen. Drückt „Neu“.';
+  else if(T>Tf+1)m='Das Eis schmilzt: Mehr Wasserteilchen verlassen das Eis, als ankommen.';
+  else if(T<Tf-1)m='Das Eis wächst: Mehr Wasserteilchen werden eingebaut, als das Eis verlassen.';
+  else m='Gleichgewicht: Etwa gleich viele Wasserteilchen verlassen das Eis und kommen dazu.';
+  if(m!==last1){st.textContent=m;st.className='status'+(T>Tf+1&&p1!==null?' warn':'');last1=m;}
+}
+/* ===== Reiter 2: Kältemischung ===== */
+const sv2=$('sv2');
+const MIX=[{n:'nur Eis',tf:0,col:'#3C7FB1'},{n:'+ 1 Löffel Salz',tf:-6,col:'#6FA84A'},{n:'+ 3 Löffel Salz',tf:-14,col:'#F2A23C'},{n:'+ sehr viel Salz',tf:-21,col:'#B4431F'}];
+let guess=null,runs=[],cur=null,last2='',hints=['Was passiert mit dem Eis, wenn Salz dazukommt? Schaut in Reiter 1 nach.','Zum Schmelzen braucht Eis Wärme. Hier gibt es aber keinen Brenner. Woher könnte die Wärme kommen?','Das Eis holt sich die Wärme zum Schmelzen aus der eigenen Mischung und aus dem Becher. Dabei kühlt die Mischung ab – so lange, bis sie die neue, tiefere Schmelztemperatur erreicht hat.'];
+MIX.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.n;b.disabled=true;b.onclick=()=>start(i);$('mixBtns').appendChild(b);});
+function setGuess(){const v=$('guess').value.trim();if(v===''){$('lock2').textContent='Tragt zuerst eine Zahl ein.';return;}guess=+v;$('lock2').textContent='Eure Vorhersage: '+fmt(guess)+' °C';$('lock2').style.color='var(--green)';[...$('mixBtns').children].forEach(b=>b.disabled=false);}
+function start(i){cur={i,t0:performance.now()};runs=runs.filter(r=>r.i!==i);}
+function reset2(){runs=[];cur=null;}
+function hint(k){$('hintTxt').textContent='Hilfe '+(k+1)+': '+hints[k];}
+const fmt=v=>(v<0?'−':'')+Math.abs(v);
+const Tm=(tf,tmin)=>tf+(0-tf)*Math.exp(-tmin/0.8);
+function frame2(now){
+  if(cur){const tmin=Math.min(5,(now-cur.t0)/1000*0.6);cur.tm=tmin;if(tmin>=5){runs.push({i:cur.i,tm:5});cur=null;}}
+  sv2.innerHTML='';
+  const gx=v=>90+v/5*480, gy=v=>50+(5-v)/30*320;
+  el('rect',{x:90,y:50,width:480,height:320,fill:'#F4F9FC',stroke:'#C6D6DE'},sv2);
+  for(let v=5;v>=-25;v-=5){el('line',{x1:90,y1:gy(v),x2:570,y2:gy(v),stroke:'#E1EAF0'},sv2);txt(sv2,82,gy(v)+5,(v>0?'+':v<0?'−':'')+Math.abs(v),{'text-anchor':'end','font-size':14,fill:'#5A6E7B'});}
+  for(let m=0;m<=5;m++)txt(sv2,gx(m),392,String(m),{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  txt(sv2,330,414,'Zeit in Minuten',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  txt(sv2,20,36,'Temperatur in °C',{'font-size':14,fill:'#5A6E7B'});
+  el('line',{x1:90,y1:gy(0),x2:570,y2:gy(0),stroke:'#5A6E7B','stroke-dasharray':'4 4'},sv2);
+  if(guess!==null&&guess>=-25&&guess<=5){el('line',{x1:90,y1:gy(guess),x2:570,y2:gy(guess),stroke:'#6B4E9B','stroke-width':2,'stroke-dasharray':'8 5'},sv2);txt(sv2,566,gy(guess)-6,'eure Vorhersage',{'text-anchor':'end','font-size':13,fill:'#6B4E9B'});}
+  const all=runs.concat(cur?[{i:cur.i,tm:cur.tm||0}]:[]);
+  all.forEach(r=>{const M=MIX[r.i];let d='';for(let s=0;s<=r.tm+1e-9;s+=0.05){d+=(d?'L':'M')+gx(s).toFixed(1)+','+gy(Tm(M.tf,s)).toFixed(1);}
+    el('path',{d,fill:'none',stroke:M.col,'stroke-width':4},sv2);
+    const yv=Tm(M.tf,r.tm);txt(sv2,gx(r.tm)+6,gy(yv)+(r.i===0?-6:5),r.tm>=5?fmt(Math.round(yv))+' °C':'',{'font-size':14,'font-weight':700,fill:M.col});});
+  // Legende
+  MIX.forEach((M,i)=>{el('rect',{x:600,y:56+i*26,width:18,height:6,fill:M.col},sv2);txt(sv2,624,64+i*26,M.n.replace('+ ',''),{'font-size':14,fill:'#1B2A38'});});
+  // Becher mit Thermometer
+  const shown=cur?Tm(MIX[cur.i].tf,cur.tm||0):(runs.length?Tm(MIX[runs[runs.length-1].i].tf,5):0);
+  el('path',{d:'M610,220 L620,360 L720,360 L730,220',fill:'#EAF2F6',stroke:'#5A6E7B','stroke-width':2},sv2);
+  for(let k=0;k<14;k++)el('rect',{x:622+(k%5)*20,y:300+Math.floor(k/5)*18,width:14,height:12,rx:2,fill:'#fff',stroke:'#9CC3DE'},sv2);
+  el('rect',{x:664,y:205,width:10,height:145,rx:5,fill:'#fff',stroke:'#5A6E7B'},sv2);
+  txt(sv2,669,196,(shown>0.5?'+':shown<-0.5?'−':'')+Math.abs(Math.round(shown))+' °C',{'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#B4431F'});
+  const st=$('st2');let m;
+  if(guess===null)m='Legt zuerst eine Vorhersage fest, dann werden die Mischungen frei.';
+  else if(cur)m='Messung läuft: '+MIX[cur.i].n+' …';
+  else if(!runs.length)m='Wählt eine Mischung. Die Messung dauert 5 Minuten (im Zeitraffer).';
+  else{const r=runs[runs.length-1];m='Ergebnis „'+(r.i?'Eis ':'')+MIX[r.i].n+'“: etwa '+fmt(MIX[r.i].tf)+' °C.'+(r.i===3?(' Eure Vorhersage: '+fmt(guess)+' °C.'):'');}
+  if(m!==last2){st.textContent=m;last2=m;}
+}
+let active=0;window.onTab=n=>{active=n;};
+function loop(now){if(active===0)frame1(now);else if(active===1)frame2(now);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
