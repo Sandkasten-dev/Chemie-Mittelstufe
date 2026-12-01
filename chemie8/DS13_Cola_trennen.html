@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS 13 · Cola trennen</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+  .pred{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pred span{font-weight:700;color:var(--deep);font-size:16px;margin-right:4px}
+  .lock{font-size:15px;color:var(--coral);font-weight:700}
+  table.obs{border-collapse:collapse;width:100%;font-size:16px}
+  table.obs th,table.obs td{border:1px solid var(--edge);padding:6px 8px;text-align:center}
+  table.obs th{background:var(--soft);color:var(--deep)}
+  table.obs td.cell{cursor:pointer;background:#fff;min-width:88px;height:40px;font-weight:700}
+  table.obs td.ok{background:var(--mint);color:var(--green)}
+  table.obs td.bad{background:var(--sand);color:var(--coral)}
+  .bigbtn{font:inherit;font-size:19px;font-weight:700;padding:12px 16px;border-radius:12px;border:3px solid var(--coral);background:#fff;color:var(--coral);cursor:pointer;width:100%}
+  .bigbtn.on{background:var(--coral);color:#fff}
+  svg{touch-action:none}
+  @media (max-width:600px){header{padding:10px 12px}h1{font-size:22px}main{padding:10px 10px 18px}.tabs button{font-size:15px;padding:7px 10px}}
+
+</style>
+</head>
+<body>
+<script>
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+if(window.onTab)window.onTab(n);}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs||{}),parent);t.textContent=s;return t;}
+</script>
+<!--TITLE:DS 13 · Cola trennen-->
+<header>
+  <div><div class="kicker">Doppelstunde 13 · Stofftrennung</div><h1>Cola trennen</h1></div>
+  <div class="tabs"><button class="on" onclick="tab(0)">1 · Kohlenstoffdioxid</button><button onclick="tab(1)">2 · Farbstoff</button><button onclick="tab(2)">3 · Zucker</button><button onclick="tab(3)">4 · Wasser</button></div>
+</header>
+<main>
+<!-- ============ Reiter 1: Kohlenstoffdioxid ============ -->
+<section class="panel on">
+  <div class="grid">
+    <div class="card"><svg id="sv0" viewBox="0 0 760 420" width="100%"></svg><div id="st0" class="status"></div></div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Ein Luftballon sitzt auf dem Reagenzglas mit Cola. Was passiert beim Schütteln?</span>
+          <button class="act" id="p0_0" onclick="pred(0,0)">nichts</button><button class="act" id="p0_1" onclick="pred(0,1)">Ballon füllt sich</button><button class="act" id="p0_2" onclick="pred(0,2)">Cola schäumt in den Ballon</button></div>
+        <div id="lk0" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+        <div class="btnrow" style="margin-top:12px"><button id="b0a" onclick="shake()" disabled>Schütteln</button><button id="b0b" onclick="warm()" disabled>Mit der Hand wärmen</button><button class="coral" onclick="reset0()">Neu</button></div>
+      </div>
+      <p class="task"><b>Untersucht:</b> Schüttelt mehrmals. Beobachtet den Ballon und die Teilchen in der Lupe. Was verlässt die Cola – und warum hilft das Wärmen?</p>
+      <p class="hint">Auf dem Etikett steht „Kohlensäure“. Gemeint ist das Gas Kohlenstoffdioxid, das in der Cola gelöst ist. Modell: Teilchen stark vergrößert, nur wenige gezeigt.</p>
+    </div>
+  </div>
+</section>
+<!-- ============ Reiter 2: Farbstoff ============ -->
+<section class="panel">
+  <div class="grid">
+    <div class="card"><svg id="sv1" viewBox="0 0 760 420" width="100%"></svg><div id="st1" class="status"></div></div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Ihr gießt Cola durch einen Filter. Wie sieht die Flüssigkeit danach aus?</span>
+          <button class="act" id="p1_0" onclick="pred(1,0)">braun wie vorher</button><button class="act" id="p1_1" onclick="pred(1,1)">farblos</button></div>
+        <div id="lk1" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+        <div class="big" style="margin-top:12px">Versuch A</div>
+        <div class="btnrow" style="margin-top:4px"><button id="b1a" onclick="filt(false)" disabled>Nur filtrieren</button></div>
+        <div class="big" style="margin-top:10px">Versuch B</div>
+        <div class="btnrow" style="margin-top:4px"><button id="b1b" onclick="coal()" disabled>1 · Aktivkohle dazu</button><button id="b1c" onclick="stir()" disabled>2 · Umrühren</button><button id="b1d" onclick="filt(true)" disabled>3 · Filtrieren</button></div>
+        <div class="btnrow" style="margin-top:10px"><button class="coral" onclick="reset1()">Neu</button></div>
+      </div>
+      <p class="task"><b>Untersucht:</b> Macht zuerst Versuch A, dann Versuch B. Vergleicht in der Lupe: Wo bleiben die Farbstoffteilchen?</p>
+      <p class="hint">Aktivkohle ist Kohle mit sehr vielen winzigen Poren und damit einer riesigen Oberfläche. Die Löcher im Filterpapier sind viel größer als die Teilchen.</p>
+    </div>
+  </div>
+</section>
+<!-- ============ Reiter 3: Zucker ============ -->
+<section class="panel">
+  <div class="grid">
+    <div class="card"><svg id="sv2" viewBox="0 0 760 420" width="100%"></svg><div id="st2" class="status"></div></div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Ihr erhitzt wenig Cola in einer Aluschale, bis alles Flüssige weg ist. Was bleibt zurück?</span>
+          <button class="act" id="p2_0" onclick="pred(2,0)">nichts</button><button class="act" id="p2_1" onclick="pred(2,1)">ein brauner, klebriger Rest</button><button class="act" id="p2_2" onclick="pred(2,2)">weißes Pulver</button></div>
+        <div id="lk2" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+        <div class="btnrow" id="kind2" style="margin-top:12px"><button class="on" onclick="setKind(0)">Cola</button><button onclick="setKind(1)">Cola light</button></div>
+        <div class="btnrow" style="margin-top:8px"><button id="b2a" class="bigbtn" onclick="burner()" disabled>Brenner an</button></div>
+        <div class="btnrow" style="margin-top:8px"><button class="coral" onclick="reset2()">Neu</button></div>
+      </div>
+      <div class="card"><div class="counters"><div class="cnt"><b id="t2">20 °C</b><span>in der Schale</span></div><div class="cnt"><b id="r2">–</b><span>Rückstand aus 10 mL</span></div></div></div>
+      <p class="task"><b>Untersucht:</b> Dampft Cola ein und danach Cola light. Vergleicht den Rückstand. Was verdampft, was bleibt – und warum?</p>
+      <p class="hint">Sicherheit: Nur wenig Cola nehmen und den Brenner ausmachen, sobald die Flüssigkeit weg ist. Sonst wird der Rest schwarz.</p>
+    </div>
+  </div>
+</section>
+<!-- ============ Reiter 4: Wasser ============ -->
+<section class="panel">
+  <div class="grid">
+    <div class="card"><svg id="sv3" viewBox="0 0 760 420" width="100%"></svg><div id="st3" class="status"></div></div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Cola siedet, der Dampf trifft auf eine kalte Glasplatte. Was tropft in die Schale?</span>
+          <button class="act" id="p3_0" onclick="pred(3,0)">Cola</button><button class="act" id="p3_1" onclick="pred(3,1)">Zuckerwasser</button><button class="act" id="p3_2" onclick="pred(3,2)">fast reines Wasser</button></div>
+        <div id="lk3" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+        <div class="btnrow" style="margin-top:12px"><button id="b3a" class="bigbtn" onclick="plate()" disabled>Heizplatte an</button></div>
+        <label class="toggle" style="margin-top:10px"><input type="checkbox" id="cool" checked> nasser, kalter Lappen auf der Glasplatte</label>
+        <div class="btnrow" style="margin-top:8px"><button class="coral" onclick="reset3()">Neu</button></div>
+      </div>
+      <div class="card"><div class="counters"><div class="cnt"><b id="t3">20 °C</b><span>Cola im Kolben</span></div><div class="cnt"><b id="m3">0</b><span>Tropfen in der Schale</span></div></div></div>
+      <p class="task"><b>Untersucht:</b> Destilliert einmal mit und einmal ohne Lappen. Welche Teilchen kommen in der Schale an? Wozu dient der kalte Lappen?</p>
+      <p class="hint">Im echten Versuch riecht das Destillat oft ein wenig nach Cola: Manche Aromastoffe sieden schon unter 100 °C und verdampfen mit.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const C={w:'#3C7FB1',s:'#E0A030',f:'#7A3E1D',c:'#8E9AA6',k:'#2B2B2B',sw:'#9B59B6'};
+const COLA='#5A2A12';
+let P=[null,null,null,null],last=['','','',''];
+function pred(t,v){P[t]=v;[0,1,2].forEach(k=>{const b=$('p'+t+'_'+k);if(b){b.style.background=k===v?'var(--deep)':'';b.style.color=k===v?'#fff':'';}});$('lk'+t).textContent='';
+  if(t===0){$('b0a').disabled=false;$('b0b').disabled=false;}
+  if(t===1){$('b1a').disabled=false;$('b1b').disabled=false;}
+  if(t===2){$('b2a').disabled=false;}
+  if(t===3){$('b3a').disabled=false;}}
+function setSt(t,m,cls){const s=$('st'+t);if(m!==last[t]){s.textContent=m;s.className='status'+(cls?' '+cls:'');last[t]=m;}}
+const R=(a,b)=>a+Math.random()*(b-a);
+function lupeStart(sv,id,cx,cy,r,title){
+  const d=el('defs',{},sv);const cp=el('clipPath',{id},d);el('circle',{cx,cy,r},cp);
+  el('circle',{cx,cy,r,fill:'#F4F9FC',stroke:'#065A82','stroke-width':3},sv);
+  txt(sv,cx,cy-r-8,title,{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#065A82'});
+  return el('g',{'clip-path':`url(#${id})`},sv);}
+function dot(g,p){const r={w:7,s:9,f:8,c:7,sw:6}[p.k];el('circle',{cx:p.x,cy:p.y,r,fill:C[p.k],stroke:p.k==='s'?'#A87412':'none'},g);}
+function legend(sv,x,y,keys){const N={w:'Wasser',s:'Zucker',f:'Farbstoff',c:'Kohlenstoffdioxid',sw:'Süßstoff'};let xx=x;
+  keys.forEach(k=>{dot(sv,{k,x:xx+8,y:y});txt(sv,xx+20,y+5,N[k],{'font-size':13,fill:'#1B2A38'});xx+=N[k].length*7.2+38;});}
+function walk(p,x0,x1,y0,y1,sp){p.vx+=(Math.random()-.5)*.8*sp;p.vy+=(Math.random()-.5)*.8*sp;const m=2.2*sp;p.vx=Math.max(-m,Math.min(m,p.vx));p.vy=Math.max(-m,Math.min(m,p.vy));
+  p.x+=p.vx;p.y+=p.vy;if(p.x<x0){p.x=x0;p.vx=Math.abs(p.vx);}if(p.x>x1){p.x=x1;p.vx=-Math.abs(p.vx);}if(p.y<y0){p.y=y0;p.vy=Math.abs(p.vy);}if(p.y>y1){p.y=y1;p.vy=-Math.abs(p.vy);}}
+
+/* ================= Reiter 1 ================= */
+const sv0=$('sv0');let L0,out0,shakeT=0;
+const LX=540,LY=215,LR=165,SURF=175;
+function reset0(){L0=[];out0=0;shakeT=0;
+  for(let i=0;i<24;i++)L0.push({k:'w',x:R(400,680),y:R(SURF+10,370),vx:0,vy:0});
+  for(let i=0;i<4;i++)L0.push({k:'s',x:R(400,680),y:R(SURF+10,370),vx:0,vy:0});
+  for(let i=0;i<2;i++)L0.push({k:'f',x:R(400,680),y:R(SURF+10,370),vx:0,vy:0});
+  for(let i=0;i<10;i++)L0.push({k:'c',x:R(400,680),y:R(SURF+10,370),vx:0,vy:0,gas:false});}
+function release(n){const d=L0.filter(p=>p.k==='c'&&!p.gas);for(let i=0;i<n&&i<d.length;i++){d[i].gas=true;d[i].vy=-4;out0++;}}
+function shake(){if(P[0]===null)return;shakeT=50;release(2);}
+function warm(){if(P[0]===null)return;release(1);}
+reset0();
+function frame0(){
+  sv0.innerHTML='';
+  // Makro: Reagenzglas mit Ballon
+  const ang=shakeT>0?Math.sin(shakeT*0.6)*9:0;if(shakeT>0)shakeT--;
+  const g=el('g',{transform:`rotate(${ang} 150 360)`},sv0);
+  const rb=10+out0*4;
+  el('path',{d:`M138,118 L138,${108-rb*0.3} L162,${108-rb*0.3} L162,118 Z`,fill:'#E25B45'},g);
+  el('ellipse',{cx:150,cy:100-rb*0.9,rx:rb*0.9,ry:rb,fill:'#E25B45',opacity:.9},g);
+  el('path',{d:'M125,120 L125,345 A25,25 0 0 0 175,345 L175,120',fill:'#fff',stroke:'#5A6E7B','stroke-width':3},g);
+  el('path',{d:'M127,250 L127,345 A23,23 0 0 0 173,345 L173,250 Z',fill:COLA,opacity:.85},g);
+  if(shakeT>0)for(let i=0;i<5;i++)el('circle',{cx:R(132,168),cy:R(230,250),r:3,fill:'#C8A27A'},g);
+  txt(sv0,150,400,'Reagenzglas mit Cola',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  el('line',{x1:175,y1:270,x2:385,y2:215,stroke:'#C6D6DE','stroke-width':2,'stroke-dasharray':'5 5'},sv0);
+  // Lupe
+  const lg=lupeStart(sv0,'cp0',LX,LY,LR,'Lupe: Grenze Cola / Luft');
+  el('rect',{x:LX-LR,y:SURF,width:2*LR,height:LR*2,fill:'#F3E6DC'},lg);
+  el('line',{x1:LX-LR,y1:SURF,x2:LX+LR,y2:SURF,stroke:COLA,'stroke-width':2},lg);
+  txt(lg,LX-110,SURF-12,'Luft im Glas und Ballon',{'font-size':13,fill:'#5A6E7B'});
+  L0.forEach(p=>{if(p.gas){walk(p,LX-150,LX+150,60,SURF-10,2.2);}else walk(p,LX-150,LX+150,SURF+10,370,shakeT>0?2:1);dot(lg,p);});
+  legend(sv0,382,414,['w','s','f','c']);
+  if(P[0]===null)setSt(0,'Gebt zuerst eine Vorhersage ab, dann werden die Knöpfe frei.');
+  else if(out0===0)setSt(0,'Schüttelt das Reagenzglas.');
+  else if(out0<10)setSt(0,out0+' von 10 gezeigten Kohlenstoffdioxid-Teilchen haben die Cola verlassen. Der Ballon wird größer.');
+  else setSt(0,'Das Kohlenstoffdioxid hat die Cola verlassen und ist im Ballon. Diese Cola ist jetzt „schal“. Trennverfahren: Entgasen.','ok');
+}
+
+/* ================= Reiter 2 ================= */
+const sv1=$('sv1');let L1,G1,st1,mode1,ft1;
+const BAND=285;
+function reset1(){L1=[];G1=[];st1=0;mode1=null;ft1=0;
+  for(let i=0;i<26;i++)L1.push({k:'w',x:R(390,690),y:R(70,BAND-14),vx:0,vy:0});
+  for(let i=0;i<4;i++)L1.push({k:'s',x:R(390,690),y:R(70,BAND-14),vx:0,vy:0});
+  for(let i=0;i<6;i++)L1.push({k:'f',x:R(390,690),y:R(70,BAND-14),vx:0,vy:0,on:null});
+  if(P[1]!==null){$('b1a').disabled=false;$('b1b').disabled=false;}$('b1c').disabled=true;$('b1d').disabled=true;}
+function coal(){if(P[1]===null||st1)return;st1=1;mode1='B';for(let i=0;i<2;i++)G1.push({x:470+i*150,y:110+i*40,vx:0,vy:0});$('b1b').disabled=true;$('b1a').disabled=true;$('b1c').disabled=false;}
+function stir(){if(st1!==1)return;st1=2;const fs=L1.filter(p=>p.k==='f');fs.forEach((p,i)=>{p.on=G1[i%2];p.ang=(i/fs.length)*Math.PI*4+i;});$('b1c').disabled=true;$('b1d').disabled=false;}
+function filt(withC){if(P[1]===null)return;if(withC&&st1!==2)return;if(!withC){mode1='A';$('b1b').disabled=true;}st1=3;ft1=0;$('b1a').disabled=true;$('b1d').disabled=true;}
+reset1();
+function frame1(){
+  sv1.innerHTML='';
+  // Makro: Trichter, Filter, Becher
+  const filtered=st1===3?Math.min(1,ft1/240):0;if(st1===3)ft1++;
+  const colA=mode1==='B'&&st1>=1?'#3A2A20':COLA;
+  el('path',{d:'M60,60 L70,170 L170,170 L180,60',fill:'#fff',stroke:'#5A6E7B','stroke-width':3},sv1);
+  {const hh=Math.max(0,100*(1-filtered));el('rect',{x:66,y:167-hh,width:108,height:hh,fill:colA,opacity:.85},sv1);}
+  if(mode1==='B'&&st1>=1&&filtered<1)for(let i=0;i<12;i++)el('circle',{cx:75+(i*37)%95,cy:150-(i*23)%70,r:3.5,fill:'#111'},sv1);
+  txt(sv1,120,50,'Becher',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  el('path',{d:'M60,215 L180,215 L128,285 L128,320 L112,320 L112,285 Z',fill:'#fff',stroke:'#5A6E7B','stroke-width':3},sv1);
+  el('path',{d:'M68,219 L172,219 L120,282 Z',fill:'#F7F3EA',stroke:'#C9B99A','stroke-width':2},sv1);
+  if(st1===3&&filtered<1){el('path',{d:'M90,222 L150,222 L120,258 Z',fill:mode1==='A'?COLA:'#3A2A20',opacity:.8},sv1);if(ft1%20<10)el('circle',{cx:120,cy:330+(ft1%20)*2,r:4,fill:mode1==='A'?COLA:'#EEE7C8'},sv1);}
+  if(mode1==='B'&&st1===3&&filtered>0.3)for(let i=0;i<10;i++)el('circle',{cx:98+(i*13)%44,cy:236+(i*7)%16,r:3.5,fill:'#111'},sv1);
+  el('path',{d:'M70,330 L76,405 L164,405 L170,330',fill:'#fff',stroke:'#5A6E7B','stroke-width':3},sv1);
+  if(filtered>0){const h=60*filtered;el('rect',{x:74,y:403-h,width:92,height:h,fill:mode1==='A'?COLA:'#F1ECD6',opacity:.9,stroke:mode1==='B'?'#D8CFA8':'none'},sv1);}
+  txt(sv1,215,400,'Filtrat',{'font-size':14,fill:'#5A6E7B'});
+  el('line',{x1:180,y1:250,x2:375,y2:230,stroke:'#C6D6DE','stroke-width':2,'stroke-dasharray':'5 5'},sv1);
+  // Lupe
+  const lg=lupeStart(sv1,'cp1',540,215,165,'Lupe: am Filterpapier');
+  // Filterpapier mit Löchern
+  for(let x=375;x<710;x+=60)el('rect',{x:x,y:BAND-6,width:34,height:12,fill:'#D9CBA8'},lg);
+  txt(lg,440,BAND+30,'Filterpapier',{'font-size':13,fill:'#8A7A55'});
+  const below=st1===3&&ft1>60;
+  // Kohlekörner
+  G1.forEach((g,i)=>{if(below){g.x+=(450+i*170-g.x)*0.05;g.y+=(BAND-38-g.y)*0.05;}else if(st1>=1){walk(g,420,660,80,BAND-50,0.4);}
+    const pts=[];for(let a=0;a<10;a++){const rr=34+((a*7+i*3)%5)*3;pts.push((g.x+Math.cos(a/10*6.283)*rr).toFixed(1)+','+(g.y+Math.sin(a/10*6.283)*rr).toFixed(1));}
+    el('polygon',{points:pts.join(' '),fill:C.k},lg);});
+  L1.forEach(p=>{
+    if(p.on){const g=p.on;p.ang+=0.01;p.x=g.x+Math.cos(p.ang)*40;p.y=g.y+Math.sin(p.ang)*40;}
+    else if(below){if(p.y<BAND+16){p.y+=2.5;p.x+=(Math.round((p.x-392)/60)*60+392-p.x)*0.08;}else walk(p,385,700,BAND+16,370,1);}
+    else walk(p,385,700,60,BAND-14,1);
+    dot(lg,p);});
+  legend(sv1,382,414,['w','s','f']);el('polygon',{points:'690,404 704,400 708,412 694,416',fill:C.k},sv1);txt(sv1,712,414,'Kohle',{'font-size':13});
+  let m;
+  if(P[1]===null)m='Gebt zuerst eine Vorhersage ab.';
+  else if(st1===0)m='Wählt Versuch A (nur filtrieren) oder Versuch B (mit Aktivkohle).';
+  else if(st1===1)m='Aktivkohle ist in der Cola. Jetzt umrühren.';
+  else if(st1===2)m='Beim Umrühren treffen die Farbstoffteilchen auf die Kohle und bleiben an ihrer Oberfläche haften. Jetzt filtrieren.';
+  else if(mode1==='A')m=filtered<1?'Die Cola läuft durch den Filter …':'Versuch A: Das Filtrat ist braun wie vorher. Alle Teilchen passen durch die Löcher im Filterpapier. Macht jetzt Versuch B (Neu).';
+  else m=filtered<1?'Die Cola läuft durch den Filter …':'Versuch B: Das Filtrat ist fast farblos. Der Farbstoff haftet an der Kohle, und die Kohlekörner sind zu groß für die Löcher im Filter.';
+  setSt(1,m,st1===3&&filtered>=1?'ok':'');
+}
+
+/* ================= Reiter 3 ================= */
+const sv2=$('sv2');let L2,kind=0,on2=false,liq2,T2,dry2;
+function reset2(){L2=[];on2=false;liq2=1;T2=20;dry2=0;$('b2a').textContent='Brenner an';$('b2a').classList.remove('on');
+  for(let i=0;i<30;i++)L2.push({k:'w',x:R(400,680),y:R(200,360),vx:0,vy:0,gone:false});
+  if(kind===0)for(let i=0;i<8;i++)L2.push({k:'s',x:R(400,680),y:R(200,360),vx:0,vy:0});
+  else for(let i=0;i<1;i++)L2.push({k:'sw',x:R(400,680),y:R(200,360),vx:0,vy:0});
+  for(let i=0;i<2;i++)L2.push({k:'f',x:R(400,680),y:R(200,360),vx:0,vy:0});
+  $('r2').textContent='–';}
+function setKind(k){kind=k;[...$('kind2').children].forEach((b,i)=>b.classList.toggle('on',i===k));reset2();}
+function burner(){if(P[2]===null)return;on2=!on2;$('b2a').textContent=on2?'Brenner aus':'Brenner an';$('b2a').classList.toggle('on',on2);}
+reset2();
+function frame2(){
+  sv2.innerHTML='';
+  if(on2){if(liq2>0){T2=Math.min(100,T2+0.6);if(T2>=100)liq2=Math.max(0,liq2-0.0016);}else{T2=Math.min(250,T2+1.2);dry2++;}}
+  else T2=Math.max(20,T2-0.4);
+  $('t2').textContent=Math.round(T2)+' °C';
+  const ww=L2.filter(p=>p.k==='w'),keep=Math.round(30*liq2);ww.forEach((p,i)=>{if(i>=keep&&!p.gone){p.gone=true;p.vy=-5;}});
+  if(liq2===0)$('r2').textContent=kind===0?'etwa 1 g':'wenige mg';
+  // Makro: Dreifuß, Schale, Flamme
+  el('line',{x1:70,y1:300,x2:60,y2:400,stroke:'#555','stroke-width':4},sv2);el('line',{x1:230,y1:300,x2:240,y2:400,stroke:'#555','stroke-width':4},sv2);
+  el('rect',{x:62,y:292,width:176,height:8,fill:'#777'},sv2);
+  el('path',{d:'M95,290 Q150,320 205,290 Z',fill:'#D7DCE0',stroke:'#8A949C','stroke-width':2},sv2);
+  if(liq2>0)el('ellipse',{cx:150,cy:292,rx:50*Math.sqrt(liq2)+4,ry:5*liq2+2,fill:COLA,opacity:.85},sv2);
+  else{const burnt=dry2>240;el('ellipse',{cx:150,cy:294,rx:kind===0?30:22,ry:kind===0?5:1.5,fill:burnt?'#111':(kind===0?'#6B3A12':'#B08A6A'),opacity:kind===0?1:.5},sv2);}
+  if(on2){const f=performance.now()/90;el('path',{d:`M150,${385} C${130+Math.sin(f)*4},350 ${140},${322+Math.sin(f*1.3)*4} 150,312 C160,${322+Math.cos(f)*4} ${170+Math.cos(f*1.1)*4},350 150,385 Z`,fill:'#4A90E2',opacity:.8},sv2);}
+  el('rect',{x:135,y:385,width:30,height:15,fill:'#555'},sv2);
+  if(on2&&liq2>0&&T2>=100)for(let i=0;i<4;i++){const y=270-((performance.now()/20+i*25)%60);el('circle',{cx:130+i*14,cy:y,r:5,fill:'#DDE5EA',opacity:.8},sv2);}
+  txt(sv2,150,40,kind===0?'Cola':'Cola light',{'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#5A6E7B'});
+  el('line',{x1:200,y1:290,x2:375,y2:240,stroke:'#C6D6DE','stroke-width':2,'stroke-dasharray':'5 5'},sv2);
+  // Lupe
+  const lg=lupeStart(sv2,'cp2',540,215,165,'Lupe: in der Schale');
+  const lvl=370-170*liq2;
+  el('rect',{x:375,y:lvl,width:330,height:400-lvl,fill:'#F3E6DC'},lg);
+  el('rect',{x:375,y:370,width:330,height:20,fill:'#C9CED2'},lg);
+  const sp=on2?1+T2/100:1;
+  L2.forEach(p=>{
+    if(p.k==='w'){if(p.gone){p.y+=p.vy;p.x+=Math.sin(p.y/9)*1.5;if(p.y<30)return;}else walk(p,390,690,lvl+8,362,sp);}
+    else{ if(liq2>0.05)walk(p,390,690,Math.max(lvl+8,210),362,sp*0.6);else{p.y+=(360-p.y)*0.05;p.x+=(540+((L2.indexOf(p)%9)-4)*20-p.x)*0.05;}}
+    dot(lg,p);});
+  legend(sv2,382,414,kind===0?['w','s','f']:['w','sw','f']);
+  let m;
+  if(P[2]===null)m='Gebt zuerst eine Vorhersage ab.';
+  else if(!on2&&liq2===1)m='Macht den Brenner an.';
+  else if(liq2>0&&T2<100)m='Die Cola wird erwärmt: '+Math.round(T2)+' °C.';
+  else if(liq2>0)m='Die Cola siedet bei etwa 100 °C. Wasserteilchen verlassen die Schale. Zucker- und Farbstoffteilchen bleiben.';
+  else if(dry2>240&&on2)m='Zu lange erhitzt: Der Rest wird schwarz. Brenner aus!';
+  else if(on2)m='Die Flüssigkeit ist weg – jetzt den Brenner ausmachen!';
+  else m=(kind===0?'Zurück bleibt ein brauner, klebriger Rest: Zucker mit etwas Farbstoff (aus 10 mL Cola etwa 1 g). ':'Bei Cola light bleibt fast nichts: Süßstoff braucht man nur in winzigen Mengen. ')+'Trennverfahren: Eindampfen.';
+  setSt(2,m,(liq2===0&&!on2)?'ok':(dry2>240&&on2?'warn':''));
+}
+
+/* ================= Reiter 4 ================= */
+const sv3=$('sv3');let L3,on3=false,T3,drops3,lv3;
+const PL=(x)=>70+(x-380)*0.22; // schräge Platte in der Lupe: y = 70 + 0.22 (x-380)
+function reset3(){L3=[];on3=false;T3=20;drops3=0;lv3=1;$('b3a').textContent='Heizplatte an';$('b3a').classList.remove('on');
+  for(let i=0;i<26;i++)L3.push({k:'w',x:R(400,680),y:R(290,368),vx:0,vy:0,st:0});
+  for(let i=0;i<5;i++)L3.push({k:'s',x:R(400,680),y:R(290,368),vx:0,vy:0});
+  for(let i=0;i<2;i++)L3.push({k:'f',x:R(400,680),y:R(290,368),vx:0,vy:0});
+  $('m3').textContent='0';}
+function plate(){if(P[3]===null)return;on3=!on3;$('b3a').textContent=on3?'Heizplatte aus':'Heizplatte an';$('b3a').classList.toggle('on',on3);}
+reset3();
+function frame3(){
+  sv3.innerHTML='';
+  const cool=$('cool').checked;
+  if(on3)T3=Math.min(100,T3+0.35);else T3=Math.max(20,T3-0.3);
+  $('t3').textContent=Math.round(T3)+' °C';
+  // Teilchen: st 0 Flüssigkeit, 1 Dampf, 2 an Platte, 3 in Schale, 4 entwichen
+  if(on3&&T3>=100&&Math.random()<0.04){const c=L3.filter(p=>p.k==='w'&&p.st===0);if(c.length>3){const p=c[0];p.st=1;p.vy=-3;p.vx=R(-1,1);}}
+  // Makro
+  el('rect',{x:30,y:380,width:170,height:18,rx:4,fill:on3?'#C0392B':'#777'},sv3);
+  el('path',{d:'M95,250 L95,290 L45,375 L185,375 L135,290 L135,250',fill:'#fff',stroke:'#5A6E7B','stroke-width':3},sv3);
+  const h=55*lv3;el('path',{d:`M${45+ (375-(375-h)-0)*0},375 L185,375 L${185-h*0.58},${375-h} L${45+h*0.58},${375-h} Z`,fill:COLA,opacity:.85},sv3);
+  // Glasplatte schräg + Lappen
+  el('line',{x1:60,y1:200,x2:300,y2:250,stroke:'#9CC3DE','stroke-width':8},sv3);
+  if(cool)el('path',{d:'M90,196 L270,234 L268,224 L92,186 Z',fill:'#6FA0C8',opacity:.8},sv3);
+  // Dampf
+  if(on3&&T3>=100)for(let i=0;i<5;i++){const y=245-((performance.now()/25+i*18)%45);el('circle',{cx:105+i*6,cy:y,r:6,fill:'#E3EAEE',opacity:.8},sv3);}
+  if(!cool&&on3&&T3>=100)for(let i=0;i<4;i++){const y=180-((performance.now()/18+i*30)%120);el('circle',{cx:160+i*20,cy:y,r:9,fill:'#E3EAEE',opacity:.7},sv3);}
+  // Schale
+  el('path',{d:'M260,300 L270,340 L340,340 L350,300',fill:'#fff',stroke:'#5A6E7B','stroke-width':3},sv3);
+  if(drops3>0)el('rect',{x:270,y:338-Math.min(30,drops3*1.5),width:70,height:Math.min(30,drops3*1.5),fill:'#DDEFFA',stroke:'#9CC3DE'},sv3);
+  if(on3&&T3>=100&&cool&&(performance.now()/300|0)%2)el('circle',{cx:298,cy:268,r:4,fill:'#9CC3DE'},sv3);
+  txt(sv3,115,365,'Cola',{'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#fff'});
+  txt(sv3,305,365,'Schale',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  txt(sv3,180,180,cool?'Glasplatte mit kaltem Lappen':'Glasplatte (warm)',{'text-anchor':'middle','font-size':13,fill:'#5A6E7B'});
+  el('line',{x1:300,y1:250,x2:378,y2:215,stroke:'#C6D6DE','stroke-width':2,'stroke-dasharray':'5 5'},sv3);
+  // Lupe
+  const lg=lupeStart(sv3,'cp3',540,215,165,'Lupe: vom Kolben zur Glasplatte');
+  el('rect',{x:375,y:285,width:330,height:120,fill:'#F3E6DC'},lg);
+  el('line',{x1:375,y1:PL(375),x2:710,y2:PL(710),stroke:cool?'#6FA0C8':'#9CC3DE','stroke-width':10},lg);
+  txt(lg,470,PL(470)+32,'Glasplatte (Unterseite)',{'font-size':13,fill:'#5A6E7B'});
+  txt(lg,395,300,'Cola im Kolben',{'font-size':13,fill:'#5A6E7B'});
+  txt(lg,668,PL(668)+30,'→ Schale',{'font-size':13,'font-weight':700,fill:'#065A82','text-anchor':'end'});
+  L3.forEach(p=>{
+    if(p.k!=='w'||p.st===0){walk(p,390,690,292,370,on3?1+T3/80:1);}
+    else if(p.st===1){p.x+=p.vx;p.y+=p.vy;if(p.x<390||p.x>690)p.vx*=-1;
+      if(p.y<=PL(p.x)+9){if(cool||Math.random()<0.15){p.st=2;p.y=PL(p.x)+9;}else{p.vy=Math.abs(p.vy)*0.3;p.st=4;}}}
+    else if(p.st===2){p.x+=1.6;p.y=PL(p.x)+9;if(p.x>700){p.st=3;drops3++;lv3=Math.max(0.6,lv3-0.012);$('m3').textContent=drops3;}}
+    else if(p.st===4){p.x+=R(-1,2);p.y+=R(-1.5,0.5);if(p.y<40||p.x>700){p.st=5;}}
+    if(p.st<3||p.st===4)dot(lg,p);});
+  // entwichene Teilchen werden wieder Flüssigkeit im Kolben (Nachschub), damit der Versuch weiterläuft
+  L3.forEach(p=>{if(p.st===3||p.st===5){if(Math.random()<0.01){p.st=0;p.x=R(400,680);p.y=R(300,365);}}});
+  legend(sv3,382,414,['w','s','f']);
+  let m;
+  if(P[3]===null)m='Gebt zuerst eine Vorhersage ab.';
+  else if(!on3&&drops3===0)m='Schaltet die Heizplatte an.';
+  else if(T3<100)m='Die Cola wird erhitzt: '+Math.round(T3)+' °C.';
+  else if(!cool)m='Ohne Kühlung bleibt die Platte warm: Viele Wasserteilchen fliegen weiter, es tropft kaum etwas in die Schale.';
+  else if(drops3<5)m='Die Cola siedet. Nur Wasserteilchen gelangen als Dampf an die kalte Platte …';
+  else m='In der Schale sammelt sich eine farblose Flüssigkeit: fast reines Wasser. Zucker und Farbstoff bleiben im Kolben. Trennverfahren: Destillieren.';
+  setSt(3,m,cool&&drops3>=5?'ok':(!cool&&on3&&T3>=100?'warn':''));
+}
+let active=0;window.onTab=n=>{active=n;};
+function loop(){[frame0,frame1,frame2,frame3][active]();requestAnimationFrame(loop);}
+loop();
+</script>
+
+</body>
+</html>
