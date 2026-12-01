@@ -177,7 +177,7 @@ function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs
         <div id="code" class="status" style="margin-top:8px"></div>
       </div>
       <p class="task"><b>So geht's:</b> Bearbeitet zuerst die Reiter 1–4, dann die Übungen A, B und C. Wer fertig ist, versucht die Profi-Aufgabe ★ D.</p>
-      <p class="hint">Nutzt die Hilfen nur, wenn ihr nicht weiterkommt. Zeigt den Abschluss-Code der Aufsicht.</p>
+      <p class="hint">Nutzt die Hilfen nur, wenn ihr nicht weiterkommt. Zeigt den Abschluss-Code der Aufsicht oder tragt ihn in Classtime ein.</p>
     </div>
   </div>
 </section>
@@ -412,11 +412,15 @@ function frame3(){
 
 /* ================= Reiter 5: Üben ================= */
 const DONE={r:[false,false,false,false],ex:[false,false,false,false]};
+/* Nachweis-Code: je Übung A–C ein Buchstabe für die Fehlversuche beim Prüfen (K=0, M=1, T=2–3, R=4+; Legende nur in der Lehrerinfo). Prüfen ohne Eingabe zählt nicht. */
+const FV=[0,0,0],CL=['','',''];const codeL=f=>f===0?'K':f===1?'M':f<=3?'T':'R';
+function fehl(i){if(!DONE.ex[i])FV[i]++;}
+function fertig(i){if(!DONE.ex[i]){DONE.ex[i]=true;CL[i]=codeL(FV[i]);}prog();}
 function markDone(i){if(!DONE.r[i]){DONE.r[i]=true;prog();}}
 function prog(){const R=['Reiter 1 Kohlenstoffdioxid','Reiter 2 Farbstoff','Reiter 3 Zucker','Reiter 4 Wasser'],E=['A Begriffsrätsel','B Trennen im Alltag','C Teilchenbilder','★ D Trennkette (freiwillig)'];
   $('prog').innerHTML=R.map((t,i)=>(DONE.r[i]?'✅ ':'⬜ ')+t).join('<br>')+'<br>'+E.map((t,i)=>(DONE.ex[i]?'✅ ':'⬜ ')+t).join('<br>');
   const all=DONE.r.every(x=>x)&&DONE.ex.slice(0,3).every(x=>x);const c=$('code');
-  if(all){c.textContent='Abschluss-Code: COLA-13'+(DONE.ex[3]?'-PROFI':'');c.className='status ok';}else{c.textContent='Der Abschluss-Code erscheint, wenn Reiter 1–4 und die Übungen A–C geschafft sind.';c.className='status';}}
+  if(all){c.textContent='Abschluss-Code: COLA-13-'+CL.join('')+(DONE.ex[3]?'-PROFI':'');c.className='status ok';}else{c.textContent='Der Abschluss-Code erscheint, wenn Reiter 1–4 und die Übungen A–C geschafft sind.';c.className='status';}}
 const norm=s=>s.trim().toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z]/g,'');
 const RZ=[{w:'FILTRAT',k:3,c:'Die klare Flüssigkeit, die durch den Filter läuft.'},
  {w:'RÜCKSTAND',k:0,c:'Das bleibt in der Schale oder im Filter zurück.'},
@@ -438,7 +442,7 @@ function exA(){
   h+=`<div class="big" style="margin-top:6px">Lösungswort: <span style="letter-spacing:6px;font-size:24px">${lw.join(' ')}</span></div>`;
   $('ex').innerHTML=h;}
 function boxes(r){return [...r.w].map((ch,j)=>`<span style="display:inline-block;width:26px;height:30px;line-height:30px;text-align:center;border:1px solid #C6D6DE;margin-right:2px;font-weight:700;font-size:17px;background:${j===r.k?'#F2C230':'#E9F6F2'}">${ch}</span>`).join('');}
-function chkRZ(i){const v=norm($('rz'+i).value);if(v===norm(RZ[i].w)){rzOK[i]=true;if(rzOK.every(x=>x)){DONE.ex[0]=true;prog();}exA();}else $('rzm'+i).textContent=v?'Noch nicht richtig.':'Erst etwas eintippen.';}
+function chkRZ(i){const v=norm($('rz'+i).value);if(v===norm(RZ[i].w)){rzOK[i]=true;if(rzOK.every(x=>x))fertig(0);exA();}else{if(v)fehl(0);$('rzm'+i).textContent=v?'Noch nicht richtig.':'Erst etwas eintippen.';}}
 function hlpRZ(i){rzH[i]=Math.min(2,rzH[i]+1);const w=RZ[i].w;$('rzm'+i).textContent=rzH[i]===1?(w.length+' Buchstaben'):(w.length+' Buchstaben, beginnt mit '+w[0]+', endet mit '+w[w.length-1]);}
 function exB(){
   let h='<div class="big">B · Trennen im Alltag</div><p class="hint" style="margin:4px 0 10px">Welches Trennverfahren steckt dahinter? Wählt aus und prüft.</p><table class="obs" style="font-size:15px">';
@@ -447,8 +451,8 @@ function exB(){
   $('ex').innerHTML=h;if(DONE.ex[1])chkB();}
 function chkB(){let ok=0,empty=0;AL.forEach((a,i)=>{const s=$('al'+i);if(s.value===''){empty++;s.style.background='';return;}const g=+s.value===a[1];s.style.background=g?'#E9F6F2':'#FCEEE8';if(g)ok++;});
   const m=$('alm');if(empty){m.textContent='Wählt bei allen Zeilen ein Verfahren aus.';m.className='status';return;}
-  if(ok===AL.length){m.textContent='✔ Alles richtig! Gleiche Verfahren, ganz andere Orte: Trennverfahren nutzen immer Unterschiede in den Stoffeigenschaften.';m.className='status ok';DONE.ex[1]=true;prog();}
-  else{m.textContent='✘ '+ok+' von '+AL.length+' richtig. Prüft die roten Zeilen: Was bleibt zurück, was geht weg – und wohin?';m.className='status warn';}}
+  if(ok===AL.length){m.textContent='✔ Alles richtig! Gleiche Verfahren, ganz andere Orte: Trennverfahren nutzen immer Unterschiede in den Stoffeigenschaften.';m.className='status ok';fertig(1);}
+  else{fehl(1);m.textContent='✘ '+ok+' von '+AL.length+' richtig. Prüft die roten Zeilen: Was bleibt zurück, was geht weg – und wohin?';m.className='status warn';}}
 /* C: Teilchenbilder */
 function pic(spec,seed){let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280;};const W=150,H=110;let g=`<svg viewBox="0 0 ${W} ${H}" width="150" height="110"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="8" fill="#F4F9FC" stroke="#C6D6DE"/>`;
   const col={w:C.w,s:C.s,f:C.f,k:C.k},rr={w:6,s:8,f:7};
@@ -464,7 +468,7 @@ function exC(){let h='<div class="big">C · Teilchenbilder</div><p class="hint" 
     t.o.forEach((o,j)=>{h+=`<button onclick="chkC(${i},${j})" style="padding:4px;border:3px solid ${tqOK[i]&&j===t.r?'#0B6650':'#C6D6DE'};border-radius:10px;background:#fff;cursor:pointer"><div style="font-weight:700;color:#065A82">${'ABCD'[j]}</div>${pic(o,(i+1)*31+j*7)}</button>`;});
     h+=`</div><div id="tqm${i}" class="hint" style="margin-top:4px;font-size:15px">${tqOK[i]?'✔ '+t.e[t.r]:''}</div></div>`;});
   $('ex').innerHTML=h;}
-function chkC(i,j){const t=TQ[i];const m=$('tqm'+i);if(j===t.r){tqOK[i]=true;if(tqOK.every(x=>x)){DONE.ex[2]=true;prog();}exC();}else{m.textContent='✘ '+t.e[j];m.style.color='#B4431F';}}
+function chkC(i,j){const t=TQ[i];const m=$('tqm'+i);if(j===t.r){tqOK[i]=true;if(tqOK.every(x=>x))fertig(2);exC();}else{if(!tqOK[i])fehl(2);m.textContent='✘ '+t.e[j];m.style.color='#B4431F';}}
 /* D: Trennkette */
 const TK=['Entgasen','Adsorbieren und Filtrieren','Eindampfen','Destillieren'];
 function exD(){let h=`<div class="big">★ D · Profi-Aufgabe: Die Trennkette</div><p style="font-size:16px;line-height:1.45">Ihr wollt aus einer Flasche Cola <b>Kohlenstoffdioxid, Farbstoff, Wasser und Zucker</b> gewinnen – jeden Stoff möglichst rein und so, dass ihr ihn auffangt. Ihr dürft nur <b>drei</b> Schritte nacheinander machen. Welche, in welcher Reihenfolge?</p>`;
