@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS 9 · 50 mL + 50 mL = ?</title>
+<style>
+  :root{
+    --deep:#065A82; --coral:#B4431F; --green:#0B6650; --ink:#1B2A38; --muted:#5A6E7B;
+    --soft:#EAF2F6; --sand:#FCEEE8; --mint:#E9F6F2; --edge:#C6D6DE; --field:#F6FAFC;
+    --enzym:#8DB83A; --gelb:#F2C230; --violett:#6B4E9B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:3px solid var(--deep);flex-wrap:wrap}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  h1{font-family:Cambria,Georgia,serif;color:var(--deep);font-size:28px;margin:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:17px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  main{padding:16px 24px 24px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  label.big,.big{font-weight:700;font-size:18px;color:var(--deep)}
+  input[type=range]{width:100%;height:28px;accent-color:var(--deep)}
+  .scale{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:-6px}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--green)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:16px}
+  .track{height:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:10px;transition:width .15s linear}
+  .val{text-align:right;font-weight:700}
+  .status{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:8px;background:var(--soft);color:var(--deep);min-height:44px}
+  .status.warn{background:var(--sand);color:var(--coral)}
+  .status.ok{background:var(--mint);color:var(--green)}
+  .hint{font-size:15px;color:var(--muted);line-height:1.35;margin:0}
+  .task{background:var(--mint);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+  .task b{color:var(--green)}
+  svg text{font-family:Calibri,"Segoe UI",Carlito,Arial,sans-serif}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:10px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button,button.act{font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:9px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+  .btnrow button:hover,button.act:hover{background:var(--soft)}
+  .btnrow button.on{background:var(--deep);color:#fff}
+  .btnrow button:disabled{opacity:.4;cursor:default}
+  .btnrow button.coral{border-color:var(--coral);color:var(--coral)}
+  .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .cnt{background:#fff;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;text-align:center}
+  .cnt b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+  .cnt span{font-size:14px;color:var(--muted)}
+  .stepinfo{font-size:17px;line-height:1.4;min-height:72px}
+  .stepinfo h3{margin:0 0 4px;font-size:19px;color:var(--deep)}
+  select{font:inherit;font-size:16px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge)}
+  .pred{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pred span{font-weight:700;color:var(--deep);font-size:16px;margin-right:4px}
+  .lock{font-size:15px;color:var(--coral);font-weight:700}
+  table.obs{border-collapse:collapse;width:100%;font-size:16px}
+  table.obs th,table.obs td{border:1px solid var(--edge);padding:6px 8px;text-align:center}
+  table.obs th{background:var(--soft);color:var(--deep)}
+  table.obs td.cell{cursor:pointer;background:#fff;min-width:88px;height:40px;font-weight:700}
+  table.obs td.ok{background:var(--mint);color:var(--green)}
+  table.obs td.bad{background:var(--sand);color:var(--coral)}
+  .bigbtn{font:inherit;font-size:19px;font-weight:700;padding:12px 16px;border-radius:12px;border:3px solid var(--coral);background:#fff;color:var(--coral);cursor:pointer;width:100%}
+  .bigbtn.on{background:var(--coral);color:#fff}
+  svg{touch-action:none}
+  @media (max-width:600px){header{padding:10px 12px}h1{font-size:22px}main{padding:10px 10px 18px}.tabs button{font-size:15px;padding:7px 10px}}
+
+</style>
+</head>
+<body>
+<script>
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+if(window.onTab)window.onTab(n);}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el('text',Object.assign({x:x,y:y},attrs||{}),parent);t.textContent=s;return t;}
+</script>
+<!--TITLE:DS 9 · 50 mL + 50 mL = ?-->
+<header>
+  <div><div class="kicker">Doppelstunde 9 · Teilchenmodell, Aussage 4</div><h1>50 mL + 50 mL = ?</h1></div>
+  <div class="tabs"><button class="on" onclick="tab(0)">1 · Die Messung</button><button onclick="tab(1)">2 · Erbsen-Modell</button><button onclick="tab(2)">3 · Im Teilchenmodell</button></div>
+</header>
+<main>
+<!-- ================= Reiter 1 ================= -->
+<section class="panel on">
+  <div class="grid">
+    <div class="card">
+      <svg id="sv1" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st1" class="status"></div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="big">Was mischt ihr?</div>
+        <div class="btnrow" id="mixBtns" style="margin-top:6px"><button onclick="setMix(0)">Wasser + Wasser</button><button onclick="setMix(1)">Wasser + Brennspiritus</button></div>
+        <div class="pred" style="margin-top:12px"><span>Vorhersage: 50 mL + 50 mL ergeben …</span>
+          <button class="act" id="q0" onclick="pred1(0)">mehr als 100 mL</button><button class="act" id="q1" onclick="pred1(1)">genau 100 mL</button><button class="act" id="q2" onclick="pred1(2)">weniger als 100 mL</button></div>
+        <div class="btnrow" style="margin-top:12px"><button id="b1pour" onclick="pour()" disabled>Zusammengießen</button><button id="b1mix" onclick="shake1()" disabled>Verschließen und umdrehen</button><button class="coral" onclick="reset1()">Neu</button></div>
+        <div id="lock1" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+      </div>
+      <div class="card">
+        <div class="big" style="margin-bottom:6px">Ablesen</div>
+        <div class="pred"><span>Abgelesen:</span><input id="rd" type="number" inputmode="decimal" style="width:80px;font:inherit;font-size:17px;padding:4px"> <span>mL</span><button class="act" onclick="check1()">Prüfen</button></div>
+        <table class="obs" style="margin-top:8px"><tr><th>Mischung</th><th>Ergebnis</th></tr><tr><td>Wasser + Wasser</td><td id="r0">–</td></tr><tr><td>Wasser + Brennspiritus</td><td id="r1">–</td></tr></table>
+        <div id="msg1" class="hint" style="margin-top:6px"></div>
+      </div>
+      <p class="task"><b>Untersucht:</b> Probiert beide Mischungen aus. Lest den Pegel jedes Mal in der Lupe ab und tragt ihn ein. Was fällt euch auf?</p>
+      <p class="hint">Das Wasser ist mit Lebensmittelfarbe gefärbt. Der Zylinder wird mit einem Stopfen verschlossen. Brennspiritus besteht fast nur aus Alkohol. Werte gerundet.</p>
+    </div>
+  </div>
+</section>
+<!-- ================= Reiter 2 ================= -->
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="sv2" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st2" class="status"></div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="big">Modellversuch</div>
+        <p class="hint" style="margin-top:4px">Die Erbsen stehen stellvertretend für die Alkoholteilchen, die Senfkörner für die Wasserteilchen.</p>
+        <div class="btnrow" style="margin-top:10px"><button id="b2pour" onclick="pour2()">Zusammenschütten</button><button id="b2shake" onclick="shake2()" disabled>Schütteln</button><button class="coral" onclick="reset2()">Neu</button></div>
+        <div class="counters" style="margin-top:10px"><div class="cnt"><b id="vol2">–</b><span>Pegel in mL</span></div><div class="cnt"><b id="sh2">0</b><span>mal geschüttelt</span></div></div>
+      </div>
+      <div class="card">
+        <div class="big" style="margin-bottom:6px">Passt das Modell? Tippt die Felder an.</div>
+        <table class="obs" id="tab2"><tr><th style="text-align:left">Aussage über das Modell</th><th>Bewertung</th></tr></table>
+        <div class="btnrow" style="margin-top:8px"><button onclick="check2()">Prüfen</button></div>
+        <div id="msg2" class="hint" style="margin-top:6px"></div>
+      </div>
+      <p class="task"><b>Untersucht:</b> Schüttelt mehrmals und beobachtet den Pegel. Entscheidet dann für jede Aussage: Zeigt das Modell hier etwas gut, oder ist hier eine Grenze des Modells?</p>
+    </div>
+  </div>
+</section>
+<!-- ================= Reiter 3 ================= -->
+<section class="panel">
+  <div class="grid">
+    <div class="card">
+      <svg id="sv3" viewBox="0 0 760 420" width="100%"></svg>
+      <div id="st3" class="status"></div>
+    </div>
+    <div class="ctrl">
+      <div class="card">
+        <div class="pred"><span>Vorhersage: Wie viele Teilchen sind nach dem Mischen im Zylinder?</span>
+          <button class="act" id="p0" onclick="pred3(0)">mehr</button><button class="act" id="p1" onclick="pred3(1)">gleich viele</button><button class="act" id="p2" onclick="pred3(2)">weniger</button></div>
+        <div class="btnrow" style="margin-top:12px"><button id="b3mix" onclick="mix3()" disabled>Mischen</button><button class="coral" onclick="reset3()">Neu</button></div>
+        <div id="lock3" class="lock" style="margin-top:4px">Erst eine Vorhersage abgeben.</div>
+        <div class="counters" style="margin-top:10px">
+          <div class="cnt"><b id="cW3">36</b><span>Wasserteilchen</span></div>
+          <div class="cnt"><b id="cA3">28</b><span>Alkoholteilchen</span></div>
+          <div class="cnt"><b id="cH3">100 %</b><span>Höhe des Pegels</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="big" style="margin-bottom:6px">Stimmt das? Tippt die Felder an.</div>
+        <table class="obs" id="tab3"><tr><th style="text-align:left">Aussage</th><th>Urteil</th></tr></table>
+        <div class="btnrow" style="margin-top:8px"><button onclick="check3()">Prüfen</button></div>
+        <div id="msg3" class="hint" style="margin-top:6px"></div>
+        <div id="code" style="display:none;margin-top:10px;background:#FFF6D6;border:2px solid var(--gelb);border-radius:10px;padding:10px 12px;font-size:17px"><b>🔑 Code für Classtime:</b> <span id="codeTxt" style="font-size:22px;font-weight:700;letter-spacing:.08em;color:var(--deep)"></span><br><span class="hint">Erscheint, wenn Reiter 2 und 3 richtig geprüft sind.</span></div>
+      </div>
+      <p class="task"><b>Erklärt im Heft:</b> Zeichnet einen Filmstreifen (Wasser + Brennspiritus → Gemisch) im Teilchenmodell. Erklärt damit, warum 50 mL + 50 mL weniger als 100 mL ergeben.</p>
+      <p class="hint">Modell: Teilchen stark vergrößert, Farbe und Form ausgedacht – wie die Teilchen aussehen, weiß niemand. Wichtig ist nur: Wasser- und Alkoholteilchen sind verschieden. Im Bild ist der Effekt übertrieben (echt: etwa 100 mL → 97 mL).</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+/* ===== gemeinsame Helfer ===== */
+function mark(ids,v){ids.forEach((id,k)=>{$(id).style.background=k===v?'var(--deep)':'';$(id).style.color=k===v?'#fff':'';});}
+function rng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+
+/* ===== Reiter 1: Die Messung ===== */
+const sv1=$('sv1');
+const W1='#3C7FB1', SP='#CBBFE6';
+let mix=0,p1=null,ph1=0,t1=0,anim1=null,res1=[false,false],last1='';
+function setMix(i){mix=i;reset1();[...$('mixBtns').children].forEach((b,k)=>b.classList.toggle('on',k===i));}
+function pred1(v){p1=v;mark(['q0','q1','q2'],v);$('lock1').textContent='';upd1();}
+function upd1(){$('b1pour').disabled=p1===null||ph1!==0;$('b1mix').disabled=ph1!==1||anim1!==null;}
+function reset1(){ph1=0;anim1=null;t1=0;$('rd').value='';$('msg1').textContent='';upd1();}
+function pour(){if(p1===null||ph1!==0)return;anim1={k:'pour',s:performance.now()};upd1();}
+function shake1(){if(ph1!==1)return;anim1={k:'mix',s:performance.now()};upd1();}
+function level1(){ // Pegel im großen Zylinder in mL
+  if(ph1===0){if(anim1&&anim1.k==='pour')return 100*t1;return 0;}
+  if(mix===0)return 100;
+  if(ph1===1&&!(anim1&&anim1.k==='mix'))return 100;
+  if(anim1&&anim1.k==='mix')return 100-3*ease((t1-0.45)/0.55);
+  return 97;}
+function check1(){const v=parseFloat(($('rd').value||'').replace(',','.'));
+  if(ph1<2&&!(mix===0&&ph1>=1)){$('msg1').textContent=mix===1&&ph1===1?'Erst verschließen und umdrehen, dann ablesen.':'Erst zusammengießen.';return;}
+  if(isNaN(v)){$('msg1').textContent='Tragt zuerst einen Wert ein.';return;}
+  const L=Math.round(level1());
+  if(Math.abs(v-L)<=1){res1[mix]=true;$('r'+mix).textContent=L+' mL';$('r'+mix).className='ok';$('msg1').textContent='✔ Richtig abgelesen.'+(res1[0]&&res1[1]?' Vergleicht beide Ergebnisse. Passt eure Vorhersage?':'');}
+  else $('msg1').textContent='✘ Schaut noch einmal genau in die Lupe: Wo steht der untere Rand der Flüssigkeit?';}
+setMix(0);
+function cyl(g,x,yTop,yBot,w){ // Messzylinder-Umriss
+  el('path',{d:`M${x-w/2},${yTop} L${x-w/2},${yBot} Q${x-w/2},${yBot+8} ${x-w/2+8},${yBot+8} L${x+w/2-8},${yBot+8} Q${x+w/2},${yBot+8} ${x+w/2},${yBot} L${x+w/2},${yTop}`,fill:'none',stroke:'#5A6E7B','stroke-width':3},g);
+  el('rect',{x:x-w/2-18,y:yBot+8,width:w+36,height:8,rx:3,fill:'#9FB3BF'},g);}
+function frame1(){
+  const now=performance.now();
+  if(anim1){const dur=anim1.k==='pour'?1600:2400;t1=Math.min(1,(now-anim1.s)/dur);if(t1>=1){if(anim1.k==='pour')ph1=1;else ph1=2;anim1=null;t1=1;upd1();}}
+  sv1.innerHTML='';
+  // zwei kleine Zylinder (je 50 mL)
+  let f1=1,f2=1;
+  if(ph1>0)f1=f2=0;else if(anim1&&anim1.k==='pour'){f1=1-Math.min(1,t1*2);f2=1-Math.max(0,t1*2-1);}
+  const small=[{x:60,col:W1,f:f1,n:'Wasser'},{x:160,col:mix===0?W1:SP,f:f2,n:mix===0?'Wasser':'Brennspiritus'}];
+  small.forEach(s=>{const top=200,bot=340;const h=(bot-top)*s.f;
+    if(h>0)el('rect',{x:s.x-22,y:bot-h,width:44,height:h+6,fill:s.col,opacity:.6},sv1);
+    cyl(sv1,s.x,top-20,bot,46);
+    for(let m=0;m<=50;m+=10){const y=bot-(bot-top)*m/50;el('line',{x1:s.x-23,y1:y,x2:s.x-13,y2:y,stroke:'#5A6E7B','stroke-width':1.5},sv1);}
+    txt(sv1,s.x,372,'50 mL',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#1B2A38'});
+    txt(sv1,s.x,392,s.n,{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});});
+  // großer Zylinder (100 mL): 0 mL bei y=360, 100 mL bei y=60
+  const X=300,y0=360,k=3.0,L=level1();
+  const g=el('g',{},sv1);
+  let ang=0;if(anim1&&anim1.k==='mix'&&t1<0.45)ang=180*Math.sin(Math.PI*t1/0.45);
+  g.setAttribute('transform',`rotate(${ang.toFixed(1)} ${X} 210)`);
+  if(L>0){
+    if(mix===1&&ph1===1&&!(anim1&&anim1.k==='mix')){ // geschichtet
+      el('rect',{x:X-30,y:y0-50*k,width:60,height:50*k+6,fill:W1,opacity:.6},g);
+      el('rect',{x:X-30,y:y0-100*k,width:60,height:50*k,fill:SP,opacity:.6},g);
+    }else if(mix===1&&anim1&&anim1.k==='mix'){
+      const m=ease(t1/0.45);
+      el('rect',{x:X-30,y:y0-L*k,width:60,height:L*k+6,fill:'#8DA9D6',opacity:.6},g);
+      if(m<1){el('rect',{x:X-30,y:y0-50*k,width:60,height:50*k+6,fill:W1,opacity:.6*(1-m)},g);}
+      for(let i=0;i<5;i++)el('path',{d:`M${X-24+i*12},${y0-40*k} q6,${-30-15*Math.sin(now/300+i)} 0,${-60}`,stroke:'#fff',fill:'none','stroke-width':2,opacity:.5*(1-ease((t1-0.45)/0.55))},g);
+    }else if(anim1&&anim1.k==='pour'){
+      const a=Math.min(1,t1*2)*50,b=Math.max(0,t1*2-1)*50;
+      el('rect',{x:X-30,y:y0-a*k,width:60,height:a*k+6,fill:W1,opacity:.6},g);
+      if(b>0)el('rect',{x:X-30,y:y0-(a+b)*k,width:60,height:b*k,fill:mix===0?W1:SP,opacity:.6},g);
+    }else el('rect',{x:X-30,y:y0-L*k,width:60,height:L*k+6,fill:mix===0?W1:'#8DA9D6',opacity:.6},g);
+  }
+  cyl(g,X,40,y0,64);
+  for(let m=0;m<=100;m+=10){const y=y0-k*m;el('line',{x1:X-32,y1:y,x2:X-16,y2:y,stroke:'#1B2A38','stroke-width':1.5},g);txt(g,X+38,y+5,m,{'font-size':12,fill:'#5A6E7B'});}
+  if(ph1>=1)el('rect',{x:X-24,y:26,width:48,height:16,rx:4,fill:'#7A5A3A'},g); // Stopfen
+  txt(sv1,X,400,'100-mL-Messzylinder',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  // Lupe: 90–101 mL, 20 px pro mL
+  el('line',{x1:X+30,y1:y0-95*k,x2:470,y2:150,stroke:'#C6D6DE','stroke-width':2,'stroke-dasharray':'5 5'},sv1);
+  const cx=600,cy=210,R=150;
+  el('clipPath',{id:'lp'},sv1).appendChild(el('circle',{cx,cy,r:R}));
+  el('circle',{cx,cy,r:R,fill:'#F4F9FC'},sv1);
+  const lg=el('g',{'clip-path':'url(#lp)'},sv1);
+  const yv=v=>cy+(96-v)*20; // 96 mL in der Mitte
+  if(L>0&&ang===0){const yl=yv(L);
+    const mixing=anim1&&anim1.k==='mix';
+    const col=mix===0?W1:(ph1===2||mixing?'#8DA9D6':SP);
+    el('path',{d:`M${cx-140},${yl-6} Q${cx},${yl+8} ${cx+140},${yl-6} L${cx+140},${cy+R} L${cx-140},${cy+R} Z`,fill:col,opacity:.6},lg);}
+  for(let m=88;m<=104;m++){const y=yv(m);const big=m%5===0;el('line',{x1:cx-140,y1:y,x2:cx-140+(big?90:50),y2:y,stroke:'#1B2A38','stroke-width':big?2.5:1.5},lg);if(big||m%1===0)txt(lg,cx-40+(big?0:-30),y+5,m,{'font-size':big?20:15,'font-weight':big?700:400,fill:'#1B2A38'});}
+  el('circle',{cx,cy,r:R,fill:'none',stroke:'#065A82','stroke-width':3},sv1);
+  txt(sv1,cx,cy-R-10,'Lupe: Skala von 88 bis 104 mL',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#065A82'});
+  const st=$('st1');let m;
+  if(p1===null)m='Gebt zuerst eine Vorhersage ab.';
+  else if(anim1&&anim1.k==='pour')m='Die beiden Flüssigkeiten werden vorsichtig in den großen Zylinder gegossen.';
+  else if(anim1&&anim1.k==='mix')m='Der Zylinder ist verschlossen und wird umgedreht. Es bilden sich Schlieren.';
+  else if(ph1===0)m='Je 50 mL stehen bereit. Gießt sie zusammen.';
+  else if(ph1===1&&mix===1)m='Brennspiritus schwimmt als Schicht auf dem Wasser. Verschließt den Zylinder und dreht ihn um.';
+  else m='Der Zylinder ist verschlossen, nichts kann entweichen. Lest den Pegel in der Lupe ab.';
+  if(m!==last1){st.textContent=m;last1=m;}
+}
+
+/* ===== Reiter 2: Erbsen-Modell ===== */
+const sv2=$('sv2');
+const CX2=300,B2=380,K2=3.0,CW2=150; // Zylinder: Mitte, Boden, px pro mL, Innenbreite
+let ph2=0,shakes=0,prog2=0,target2=0,last2='',a2=null;
+const R2=rng(7);
+const peas=[],seeds=[];
+(function build(){ // geschichtet: Erbsen unten (0–50 mL), Senf oben (50–100 mL); gemischt: alles bis 85 mL
+  const left=CX2-CW2/2,right=CX2+CW2/2;
+  const rP=13;
+  for(let r=0;r<6;r++)for(let c=0;c<6;c++){const x=left+rP+3+c*24.5+(r%2)*6,y=B2-rP-2-r*24.4;if(x<right-rP)peas.push({ax:x,ay:y,row:r});}
+  const sr=4;
+  for(let i=0;i<260;i++){seeds.push({ax:left+sr+R2()*(CW2-2*sr),ay:B2-50*K2-sr-R2()*(50*K2-2*sr)});}
+  // gemischte Lage: Erbsen locker bis 85 mL, Senf in die Lücken
+  const top=B2-85*K2;
+  peas.forEach(p=>{p.bx=p.ax;p.by=B2-rP-2-p.row*((B2-top-2*rP)/5);});
+  seeds.forEach(s=>{let ok=false,x,y,n=0;while(!ok&&n<400){x=left+sr+R2()*(CW2-2*sr);y=top+sr+R2()*(B2-top-2*sr);ok=peas.every(p=>Math.hypot(p.bx-x,p.by-y)>rP+sr);n++;}s.bx=x;s.by=y;});
+})();
+function pour2(){if(ph2!==0)return;ph2=1;$('b2pour').disabled=true;$('b2shake').disabled=false;}
+function shake2(){if(ph2!==1||a2)return;shakes++;target2=Math.min(1,shakes/4);a2={s:performance.now(),from:prog2};$('sh2').textContent=shakes;}
+function reset2(){ph2=0;shakes=0;prog2=0;target2=0;a2=null;$('b2pour').disabled=false;$('b2shake').disabled=true;$('sh2').textContent=0;}
+const M2=[['Es gibt zwei verschieden große Sorten.','gut'],['Die kleinen Körner rutschen in die Lücken zwischen den großen.','gut'],['Zusammen brauchen beide weniger Platz.','gut'],['Zwischen den Erbsen ist Luft.','Grenze'],['Die Erbsen bewegen sich nur, wenn man schüttelt.','Grenze'],['Der Pegel sinkt viel stärker als bei Wasser und Brennspiritus.','Grenze']];
+const ans2={};let ok2=false,f2=0,done2=false,cL2='';
+/* Nachweis-Code: Endbuchstabe je Reiter verschlüsselt die Fehlversuche beim Prüfen (Legende nur in der Lehrerinfo) */
+const codeL=f=>f===0?'K':f===1?'M':f<=3?'T':'R';
+M2.forEach((m,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="text-align:left">${m[0]}</td><td class="cell" id="m2_${i}"></td>`;$('tab2').appendChild(tr);
+  $('m2_'+i).onclick=()=>{ans2[i]=ans2[i]==='gut'?'Grenze':'gut';$('m2_'+i).textContent=ans2[i]==='gut'?'zeigt gut':'Grenze';$('m2_'+i).classList.remove('ok','bad');};});
+function check2(){if(M2.some((m,i)=>!ans2[i])){$('msg2').textContent='Bewertet zuerst alle Aussagen.';return;}
+  if(shakes<4){$('msg2').textContent='Führt den Modellversuch erst zu Ende (mehrmals schütteln).';return;}
+  let n=0;M2.forEach((m,i)=>{const g=ans2[i]===m[1];$('m2_'+i).classList.toggle('ok',g);$('m2_'+i).classList.toggle('bad',!g);if(g)n++;});
+  ok2=n===M2.length;if(!done2){if(ok2){done2=true;cL2=codeL(f2);}else f2++;}
+  $('msg2').textContent=ok2?'✔ Alles richtig. Notiert zu jeder Grenze, wie es bei den echten Teilchen ist.':'✘ '+(M2.length-n)+' Bewertung(en) stimmen noch nicht. Denkt an die Aussagen des Teilchenmodells.';showCode();}
+function frame2(){
+  const now=performance.now();
+  if(a2){const t=Math.min(1,(now-a2.s)/900);prog2=a2.from+(target2-a2.from)*ease(t);if(t>=1)a2=null;}
+  sv2.innerHTML='';
+  const left=CX2-CW2/2;
+  // Becher vor dem Zusammenschütten
+  if(ph2===0){
+    [[90,'Erbsen','#9DBF3A',13,3,4],[510,'Senfkörner','#C9A23A',4,10,10]].forEach(b=>{
+      el('rect',{x:b[0]-50,y:250,width:100,height:110,rx:6,fill:'#F4F9FC',stroke:'#5A6E7B','stroke-width':2},sv2);
+      const r=b[3],cols=b[4],rows=b[5],sp=(92-2*r)/(cols-1||1),dy=(100-2*r)/(rows-1);
+      for(let rr=0;rr<rows;rr++)for(let c=0;c<cols;c++)el('circle',{cx:b[0]-46+r+c*sp,cy:354-r-rr*dy,r:r,fill:b[2],stroke:r>5?'#6A7A30':'none','stroke-width':1},sv2);
+      txt(sv2,b[0],380,'50 mL '+b[1],{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#1B2A38'});});
+  }
+  // Zylinder
+  const shakeX=a2?Math.sin(now/40)*6*(1-Math.min(1,(now-a2.s)/900)):0;
+  const g=el('g',{transform:`translate(${shakeX.toFixed(1)},0)`},sv2);
+  if(ph2>=1){
+    const jig=a2?3:0;
+    seeds.forEach((s,i)=>{const x=s.ax+(s.bx-s.ax)*prog2+(jig?Math.sin(now/50+i)*jig:0),y=s.ay+(s.by-s.ay)*prog2;el('circle',{cx:x,cy:y,r:4,fill:'#C9A23A'},g);});
+    peas.forEach((p,i)=>{const x=p.ax+(p.bx-p.ax)*prog2,y=p.ay+(p.by-p.ay)*prog2;el('circle',{cx:x,cy:y,r:13,fill:'#9DBF3A',stroke:'#6A7A30','stroke-width':1},g);});
+    const lvl=100-15*prog2;el('line',{x1:left-6,y1:B2-lvl*K2,x2:left+CW2+6,y2:B2-lvl*K2,stroke:'#B4431F','stroke-width':2,'stroke-dasharray':'6 4'},g);
+  }
+  cyl(g,CX2,B2-112*K2,B2,CW2+4);
+  for(let m=0;m<=100;m+=10){const y=B2-K2*m;el('line',{x1:left+CW2+3,y1:y,x2:left+CW2+15,y2:y,stroke:'#1B2A38','stroke-width':1.5},g);txt(g,left+CW2+20,y+5,m,{'font-size':12,fill:'#5A6E7B'});}
+  txt(sv2,CX2,404,'Messzylinder (mL)',{'text-anchor':'middle','font-size':14,fill:'#5A6E7B'});
+  // Lupe auf eine Lücke
+  if(ph2>=1){const lx=620,ly=190,lr=110;el('circle',{cx:lx,cy:ly,r:lr,fill:'#F4F9FC',stroke:'#065A82','stroke-width':3},sv2);
+    txt(sv2,lx,ly-lr-10,'Lupe: zwischen drei Erbsen',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#065A82'});
+    [[-40,-30],[40,-30],[0,40]].forEach(d=>el('circle',{cx:lx+d[0],cy:ly+d[1],r:36,fill:'#9DBF3A',stroke:'#6A7A30','stroke-width':2},sv2));
+    const gap=[[0,-6.7],[0,-11.7],[-5,-5],[5,-5],[0,-1.7]];const n=Math.round(5*prog2);
+    for(let i=0;i<n;i++)el('circle',{cx:lx+gap[i][0],cy:ly+gap[i][1],r:4,fill:'#C9A23A'},sv2);
+    txt(sv2,lx,ly+lr+24,n===0?'Lücke voller Luft':'Senfkörner in der Lücke',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#5A6E7B'});}
+  const v=ph2===0?'–':Math.round(100-15*prog2);$('vol2').textContent=v;
+  const st=$('st2');let m;
+  if(ph2===0)m='50 mL Erbsen und 50 mL Senfkörner stehen bereit.';
+  else if(shakes===0)m='Die Senfkörner liegen als Schicht auf den Erbsen. Schüttelt den Zylinder.';
+  else if(a2)m='Der Zylinder wird geschüttelt …';
+  else m='Ihr habt '+shakes+'-mal geschüttelt. Der Pegel steht bei etwa '+v+' mL.';
+  if(m!==last2){st.textContent=m;last2=m;}
+}
+
+/* ===== Reiter 3: Im Teilchenmodell ===== */
+const sv3=$('sv3');
+const L3=240,R3=520,B3=380,WS=8.5,AL=15; // Innenraum, Radien
+let p3=null,prog3=0,a3=null,last3='';
+const parts=[];
+(function build3(){
+  const w=R3-L3;
+  for(let r=0;r<3;r++)for(let c=0;c<12;c++)parts.push({t:'W',r:WS,ax:L3+w/24+c*w/12,ay:B3-WS-2-r*23});
+  for(let r=0;r<4;r++)for(let c=0;c<7;c++)parts.push({t:'A',r:AL,ax:L3+w/14+c*w/7,ay:B3-3*23-AL-4-r*40});
+  // gemischte Lage: Alkoholteilchen etwas auseinander, Wasserteilchen sitzen in den Lücken dazwischen
+  const W=parts.filter(p=>p.t==='W'),A=parts.filter(p=>p.t==='A');
+  const holes=[];for(let j=0;j<3;j++){const y=B3-36-23-46*j;holes.push([L3+9,y],[R3-9,y]);for(let c=0;c<6;c++)holes.push([L3+40+40*c,y]);}
+  W.forEach((p,i)=>{if(i<12){p.bx=p.ax;p.by=B3-10;}else{const h=holes[i-12];p.bx=h[0];p.by=h[1];}});
+  A.forEach((p,i)=>{const k=Math.floor(i/7);p.bx=p.ax;p.by=B3-36-46*k;});
+  parts.forEach((p,i)=>p.d=(i*0.37)%1*0.35);
+})();
+const topA=Math.min(...parts.map(p=>p.ay-p.r)),topB=Math.min(...parts.map(p=>p.by-p.r));
+function pred3(v){p3=v;mark(['p0','p1','p2'],v);$('b3mix').disabled=prog3>0;$('lock3').textContent='';}
+function mix3(){if(p3===null||a3||prog3>0)return;a3={s:performance.now()};$('b3mix').disabled=true;}
+function reset3(){prog3=0;a3=null;$('b3mix').disabled=p3===null;}
+const M3=[['Beim Mischen werden die Teilchen kleiner.','stimmt nicht'],['Beim Mischen verschwinden einige Teilchen.','stimmt nicht'],['Ein Teil ist verdunstet.','stimmt nicht'],['Zwischen den Teilchen ist nichts.','stimmt'],['Wasser- und Alkoholteilchen sind verschieden.','stimmt'],['Nach dem Mischen ist die Masse kleiner.','stimmt nicht']];
+const ans3={};let ok3=false,f3=0,done3=false,cL3='';
+M3.forEach((m,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="text-align:left">${m[0]}</td><td class="cell" id="m3_${i}"></td>`;$('tab3').appendChild(tr);
+  $('m3_'+i).onclick=()=>{ans3[i]=ans3[i]==='stimmt'?'stimmt nicht':'stimmt';$('m3_'+i).textContent=ans3[i];$('m3_'+i).classList.remove('ok','bad');};});
+function check3(){if(M3.some((m,i)=>!ans3[i])){$('msg3').textContent='Beurteilt zuerst alle Aussagen.';return;}
+  if(prog3<1){$('msg3').textContent='Mischt zuerst die Teilchen im Bild.';return;}
+  let n=0;M3.forEach((m,i)=>{const g=ans3[i]===m[1];$('m3_'+i).classList.toggle('ok',g);$('m3_'+i).classList.toggle('bad',!g);if(g)n++;});
+  ok3=n===M3.length;if(!done3){if(ok3){done3=true;cL3=codeL(f3);}else f3++;}
+  $('msg3').textContent=ok3?'✔ Alles richtig. Jetzt seid ihr bereit für den Filmstreifen im Heft.':'✘ '+(M3.length-n)+' Urteil(e) stimmen noch nicht. Zählt die Teilchen und denkt an den Stopfen.';showCode();}
+function showCode(){if(done2&&done3){$('codeTxt').textContent='ERBSE-97-'+cL2+cL3;$('code').style.display='block';}}
+function frame3(){
+  const now=performance.now();
+  if(a3){const t=Math.min(1,(now-a3.s)/3000);prog3=t;if(t>=1)a3=null;}
+  sv3.innerHTML='';
+  const tt=now/1000;
+  // Zylinder
+  el('path',{d:`M${L3-4},40 L${L3-4},${B3+4} L${R3+4},${B3+4} L${R3+4},40`,fill:'none',stroke:'#5A6E7B','stroke-width':3},sv3);
+  el('rect',{x:L3+20,y:30,width:R3-L3-40,height:14,rx:4,fill:'#7A5A3A'},sv3);
+  const yLvl=topA+(topB-topA)*ease(prog3);
+  el('line',{x1:L3-30,y1:topA,x2:L3,y2:topA,stroke:'#5A6E7B','stroke-width':2,'stroke-dasharray':'5 4'},sv3);
+  txt(sv3,L3-36,topA+5,'vorher',{'text-anchor':'end','font-size':14,fill:'#5A6E7B'});
+  el('line',{x1:L3-4,y1:yLvl,x2:R3+4,y2:yLvl,stroke:'#B4431F','stroke-width':2.5,'stroke-dasharray':'8 5'},sv3);
+  txt(sv3,R3+10,yLvl+5,'Pegel',{'font-size':15,'font-weight':700,fill:'#B4431F'});
+  parts.forEach((p,i)=>{const e=ease((prog3-p.d)/(1-0.35));const wob=a3?Math.sin(e*Math.PI)*18*Math.sin(i):0;
+    const x=p.ax+(p.bx-p.ax)*e+wob+Math.sin(tt*6+i)*1.5,y=p.ay+(p.by-p.ay)*e+Math.cos(tt*5+i*1.7)*1.5;
+    if(p.t==='W')el('circle',{cx:x,cy:y,r:p.r,fill:'#3C7FB1'},sv3);
+    else el('rect',{x:x-p.r,y:y-p.r*0.8,width:2*p.r,height:1.6*p.r,rx:p.r*0.7,fill:'#6FA84A'},sv3);});
+  // Legende
+  el('circle',{cx:40,cy:80,r:WS,fill:'#3C7FB1'},sv3);txt(sv3,56,85,'Wasserteilchen',{'font-size':15,fill:'#1B2A38'});
+  el('rect',{x:25,y:108,width:30,height:24,rx:10,fill:'#6FA84A'},sv3);txt(sv3,62,125,'Alkoholteilchen',{'font-size':15,fill:'#1B2A38'});
+  txt(sv3,20,40,prog3===0?'Vorher: geschichtet':(prog3<1?'Mischen …':'Nachher: gemischt'),{'font-size':18,'font-weight':700,fill:'#065A82'});
+  const h=Math.round(100*(B3-yLvl)/(B3-topA));$('cH3').textContent=h+' %';
+  const st=$('st3');let m;
+  if(p3===null)m='Gebt zuerst eine Vorhersage ab.';
+  else if(prog3===0)m='Oben liegen die Alkoholteilchen, unten die Wasserteilchen. Startet das Mischen.';
+  else if(prog3<1)m='Die Teilchen bewegen sich und verteilen sich im ganzen Zylinder.';
+  else m='Die Teilchen sind gemischt. Vergleicht die Zähler und den Pegel mit vorher.';
+  if(m!==last3){st.textContent=m;last3=m;}
+}
+let active=0;window.onTab=n=>{active=n;};
+function loop(){if(active===0)frame1();else if(active===1)frame2();else frame3();requestAnimationFrame(loop);}
+loop();
+</script>
+
+</body>
+</html>
