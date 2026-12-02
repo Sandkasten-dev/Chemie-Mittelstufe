@@ -420,7 +420,7 @@ function markDone(i){if(!DONE.r[i]){DONE.r[i]=true;prog();}}
 function prog(){const R=['Reiter 1 Kohlenstoffdioxid','Reiter 2 Farbstoff','Reiter 3 Zucker','Reiter 4 Wasser'],E=['A Begriffsrätsel','B Trennen im Alltag','C Teilchenbilder','★ D Trennkette (freiwillig)'];
   $('prog').innerHTML=R.map((t,i)=>(DONE.r[i]?'✅ ':'⬜ ')+t).join('<br>')+'<br>'+E.map((t,i)=>(DONE.ex[i]?'✅ ':'⬜ ')+t).join('<br>');
   const all=DONE.r.every(x=>x)&&DONE.ex.slice(0,3).every(x=>x);const c=$('code');
-  if(all){c.textContent='Abschluss-Code: COLA-13-'+CL.join('')+(DONE.ex[3]?'-PROFI':'');c.className='status ok';}else{c.textContent='Der Abschluss-Code erscheint, wenn Reiter 1–4 und die Übungen A–C geschafft sind.';c.className='status';}}
+  if(all){c.textContent='Abschluss-Code: COLA-13-'+CL.join('')+(DONE.ex[3]?'-007':'');c.className='status ok';}else{c.textContent='Der Abschluss-Code erscheint, wenn Reiter 1–4 und die Übungen A–C geschafft sind.';c.className='status';}}
 const norm=s=>s.trim().toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z]/g,'');
 const RZ=[{w:'FILTRAT',k:3,c:'Die klare Flüssigkeit, die durch den Filter läuft.'},
  {w:'RÜCKSTAND',k:0,c:'Das bleibt in der Schale oder im Filter zurück.'},
